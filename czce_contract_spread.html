@@ -1513,14 +1513,14 @@
             });
         }
 
-        function getLastTradeDateBeforeToday(dates) {
+        function getLatestTradeDateUpToToday(dates) {
             const now = new Date();
             const todayStr = now.getFullYear() + "-" +
                 String(now.getMonth() + 1).padStart(2, "0") + "-" +
                 String(now.getDate()).padStart(2, "0");
             if (dates && dates.length) {
                 for (let i = dates.length - 1; i >= 0; i--) {
-                    if (dates[i] < todayStr) return dates[i];
+                    if (dates[i] <= todayStr) return dates[i];
                 }
                 return dates[dates.length - 1];
             }
@@ -1528,7 +1528,7 @@
         }
 
         function getChartWindow(rows, comm) {
-            const cutoffDate = getLastTradeDateBeforeToday(comm.dates || []);
+            const cutoffDate = getLatestTradeDateUpToToday(comm.dates || []);
             const eligibleRows = cutoffDate ? rows.filter(r => r.date <= cutoffDate) : rows.slice();
 
             if (!eligibleRows.length) {

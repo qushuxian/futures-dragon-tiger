@@ -1,5 +1,5 @@
 {
-  "sync_time": "2026-12-01 08:22:21",
+  "sync_time": "2026-12-01 08:37:00",
   "latest_trade_date": "2026-12-01",
   "all_trade_dates": [
     "2025-11-03",
@@ -17884,18 +17884,109 @@
       "unit": "吨",
       "ton_per_hand": 1,
       "latest_summary": {
-        "total_receipt": 182428,
-        "last_total_receipt": 181524,
+        "total_receipt": 192328,
+        "last_total_receipt": 191424,
         "diff": 904,
         "forecast": 0,
         "warehouse_receipt": 182428,
-        "factory_receipt": 0,
-        "active_warehouses": 0,
-        "total_tonnage": 182428.0,
+        "factory_receipt": 9900,
+        "active_warehouses": 9,
+        "total_tonnage": 192328.0,
         "warehouse_tonnage": 182428.0,
-        "factory_tonnage": 0.0
+        "factory_tonnage": 9900.0
       },
-      "latest_warehouses": [],
+      "latest_warehouses": [
+        {
+          "name": "炬申新疆",
+          "is_factory": false,
+          "region": "新疆指定库",
+          "last_receipt": 58485,
+          "today_receipt": 61495,
+          "diff": 3010,
+          "forecast": 0,
+          "share_pct": 31.97
+        },
+        {
+          "name": "中疆物流",
+          "is_factory": false,
+          "region": "新疆指定库",
+          "last_receipt": 53698,
+          "today_receipt": 54898,
+          "diff": 1200,
+          "forecast": 0,
+          "share_pct": 28.54
+        },
+        {
+          "name": "炬申钦州",
+          "is_factory": false,
+          "region": "广西指定库",
+          "last_receipt": 33069,
+          "today_receipt": 31866,
+          "diff": -1203,
+          "forecast": 0,
+          "share_pct": 16.57
+        },
+        {
+          "name": "甘肃国通",
+          "is_factory": false,
+          "region": "甘肃指定库",
+          "last_receipt": 12251,
+          "today_receipt": 12251,
+          "diff": 0,
+          "forecast": 0,
+          "share_pct": 6.37
+        },
+        {
+          "name": "山高新疆",
+          "is_factory": false,
+          "region": "新疆指定库",
+          "last_receipt": 12021,
+          "today_receipt": 12021,
+          "diff": 0,
+          "forecast": 0,
+          "share_pct": 6.25
+        },
+        {
+          "name": "中物流乌鲁木齐",
+          "is_factory": false,
+          "region": "新疆指定库",
+          "last_receipt": 5984,
+          "today_receipt": 5984,
+          "diff": 0,
+          "forecast": 0,
+          "share_pct": 3.11
+        },
+        {
+          "name": "四邦实业（新疆）",
+          "is_factory": true,
+          "region": "新疆厂库",
+          "last_receipt": 5100,
+          "today_receipt": 5100,
+          "diff": 0,
+          "forecast": 0,
+          "share_pct": 2.65
+        },
+        {
+          "name": "厦门国贸同歆",
+          "is_factory": true,
+          "region": "河南厂库",
+          "last_receipt": 4800,
+          "today_receipt": 4800,
+          "diff": 0,
+          "forecast": 0,
+          "share_pct": 2.5
+        },
+        {
+          "name": "中物流头屯河",
+          "is_factory": false,
+          "region": "新疆指定库",
+          "last_receipt": 6016,
+          "today_receipt": 3913,
+          "diff": -2103,
+          "forecast": 0,
+          "share_pct": 2.03
+        }
+      ],
       "history_trend": [
         {
           "date": "2025-11-03",
@@ -20781,14 +20872,14 @@
         },
         {
           "date": "2026-12-01",
-          "total_receipt": 182428,
+          "total_receipt": 192328,
           "diff": 904,
           "forecast": 0,
           "warehouse_receipt": 182428,
-          "factory_receipt": 0,
-          "tonnage": 182428.0,
+          "factory_receipt": 9900,
+          "tonnage": 192328.0,
           "warehouse_tonnage": 182428.0,
-          "factory_tonnage": 0.0
+          "factory_tonnage": 9900.0
         }
       ]
     },

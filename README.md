@@ -1,6 +1,6 @@
 # 大商所/郑商所/上期所 核心期货品种持仓龙虎榜、仓单库存与合约价差全景看板
 
-本项目是一套面向国内主要商品期货（焦煤 JM、焦炭 J、纯碱 SA、玻璃 FG、甲醇 MA、螺纹钢 RB、氧化铝 AO、热轧卷板 HC 等 8 大核心品种）的**席位日成交持仓龙虎榜**、**指定交割仓库仓单日报库存**以及**郑商所纯碱/玻璃 01·05·09 合约季节性价差**的全自动采集、预处理与多看板可视化系统。
+本项目是一套面向国内主要商品期货（焦煤 JM、焦炭 J、纯碱 SA、玻璃 FG、甲醇 MA、螺纹钢 RB、氧化铝 AO、热轧卷板 HC 等 8 大核心品种）的**席位日成交持仓龙虎榜**、**指定交割仓库仓单日报库存**以及**郑商所(FG/SA)与大商所(JM/J) 01·05·09 合约季节性价差**的全自动采集、预处理与多看板可视化系统。
 
 ---
 
@@ -17,7 +17,7 @@ futures-dragon-tiger/
 │   ├── coking_coal_positions.data.js  # 龙虎榜离线数据垫片 (window.__COKING_COAL_DATA__)
 │   ├── coking_coal_receipts.json      # 仓单全量聚合数据源 (由 SQLite 物化导出)
 │   ├── coking_coal_receipts.data.js   # 仓单离线数据垫片 (window.__COKING_COAL_RECEIPT_DATA__)
-│   ├── czce_spread_bars.json          # 纯碱/玻璃 01·05·09 近4年日行情聚合数据源 (由 SQLite 物化导出)
+│   ├── czce_spread_bars.json          # 郑商所(FG/SA)+大商所(JM/J) 01·05·09 历史日行情聚合数据源 (由 SQLite 物化导出)
 │   ├── czce_spread_bars.data.js       # 合约价差离线数据垫片 (window.__CZCE_SPREAD_DATA__)
 │   └── receipt_daily/                 # 仓单历史降级目录 (主流程已迁移至 SQLite)
 ├── modules/                           # 【二级目录】核心数据采集、存储与导出引擎
@@ -25,12 +25,12 @@ futures-dragon-tiger/
 │   ├── db_manager.py                  # SQLite 数据底座管理引擎 (表架构维护、状态记录、物化导出)
 │   ├── sync_coking_coal_positions.py  # 龙虎榜采集与净持仓计算调度脚本
 │   ├── sync_coking_coal_receipts.py   # 仓单采集、清洗与物化发布调度脚本
-│   └── sync_czce_spread_bars.py       # 郑商所纯碱/玻璃 01·05·09 官方日行情导入与自动增量同步脚本
-├── run_daily_sync.py                  # 【根目录总调度】一键按序调度脚本 (龙虎榜 → 仓单 → 郑商所合约日行情)
+│   └── sync_czce_spread_bars.py       # 郑商所(SA/FG)+大商所(JM/J) 01·05·09 日行情导入与自动增量同步脚本
+├── run_daily_sync.py                  # 【根目录总调度】一键按序调度脚本 (龙虎榜 → 仓单 → 跨期合约日行情)
 ├── index.html                         # 入口页 (自动跳转至龙虎榜大屏)
 ├── coking_coal_dragon_tiger.html      # 【看板 1】持仓龙虎榜专业三栏大屏 (席位博弈、多空力量对比)
 ├── coking_coal_receipt.html           # 【看板 2】仓单与交割库存全景大屏 (8大品种时序趋势、仓库分布)
-├── czce_contract_spread.html          # 【看板 3】郑商所纯碱/玻璃 01·05·09 合约季节性价差大屏 (按年叠加对比)
+├── czce_contract_spread.html          # 【看板 3】郑商所(FG/SA)与大商所(JM/J) 01·05·09 合约季节性价差大屏
 ├── requirements.txt                   # Python 运行依赖 (requests, pandas, beautifulsoup4, openpyxl)
 └── README.md                          # 技术与使用文档
 ```
@@ -43,7 +43,7 @@ futures-dragon-tiger/
 | :--- | :--- | :--- | :--- |
 | **📊 席位龙虎榜** | `coking_coal_dragon_tiger.html` | **截面资金博弈与主力动向**<br/>展示各在交易合约的前 20 强会员席位（成交量、多头、空头）持仓排名与净持仓。 | • 成交量/多单/空单三栏对标专业软件<br/>• 合约秒级切换、多空力量对比条与左下角毛玻璃仓单悬浮卡<br/>• 席位搜索过滤与表头升降序排序 |
 | **🏭 仓单与库存** | `coking_coal_receipt.html` | **基本面供需与实物交割承压**<br/>展示 8 大核心品种在各大港口和指定交割仓库的注册仓单、日度累库/注销去库、有效预报。 | • 8 大品种胶囊秒级横向切换<br/>• 仓单走势折线 + 日增减柱图<br/>• 各交割港口份额环形图与明细流水表 |
-| **📈 合约价差** | `czce_contract_spread.html` | **跨期结构与季节性规律**<br/>基于郑商所官方近 4 年真实日行情，展示纯碱 (`SA`) / 玻璃 (`FG`) `01·05·09` 合约在同日历日期 (`01-01 ~ 12-31`) 下的跨年价差叠加曲线。 | • 支持 `01-05` / `05-09` / `09-01` 跨期合约组合<br/>• 可选 **开盘价 / 收盘价 / 最高价 / 最低价** 4 种价差口径<br/>• 支持「标准4月跨期」与「全年活跃对比」，换月处自动断线防跳空 |
+| **📈 合约价差** | `czce_contract_spread.html` | **跨期结构与季节性规律**<br/>基于官方历史归档与盘后自动增量日行情，展示郑商所玻璃 (`FG`) / 纯碱 (`SA`) 及大商所焦煤 (`JM`) / 焦炭 (`J`) 的 `01·05·09` 跨期价差按年叠加曲线。 | • 4 大品种胶囊一键切换（默认玻璃 `FG`），支持 `01-05` / `05-09` / `09-01`<br/>• 可选 **开盘价 / 收盘价 / 最高价 / 最低价** 4 种价差口径<br/>• 支持「标准4月（交割月前周期连续对齐）」与「全年活跃」，默认聚焦当前年并支持一键切换全部年份 |
 
 > 💡 **三看板无缝联动**：三大看板顶栏均内置统一风格的 `[📊 席位龙虎榜] ↔ [🏭 仓单与库存] ↔ [📈 合约价差]` 导航 Tab，点击即可秒级穿梭跳转，完全支持本地双击（`file://`）协议与离线运行（移动端 `≤768px` 自动切换为汉堡侧滑抽屉导航）。
 
@@ -103,12 +103,16 @@ futures-dragon-tiger/
 
 ---
 
-### 4. 郑商所纯碱/玻璃 01·05·09 日行情采集 (`modules/sync_czce_spread_bars.py`)
+### 4. 郑商所(FG/SA)与大商所(JM/J) 01·05·09 日行情采集 (`modules/sync_czce_spread_bars.py`)
 
-- **历史底座导入**：自动扫描本地 `temp/` 目录下的郑商所官方历史归档（支持年度 `.zip`、`.txt` 及 `.xlsx`），精准过滤提取 **纯碱 (`SA`)** 与 **玻璃 (`FG`)** 的 **`01`、`05`、`09`** 三个主力交割月份合约，将郑商所 3 位合约代码（如 `SA605`）按交易日标准化为 4 位（`SA2605`），并清洗零成交/零价 `0.00` 脏值为 `NULL`。
-- **官方每日增量自动同步**：
-  - 接口：`http://www.czce.com.cn/cn/DFSStaticFiles/Future/{YYYY}/{YYYYMMDD}/FutureDataDaily.txt`
-  - 增量与缺口自愈：自动比对 SQLite `czce_daily_bars` 中已完整的日期与 `trade_calendar` 非交易日缓存，仅对缺失日期（含盘后最新交易日）执行礼貌限速抓取；已完成的交易日与已确认的节假日二次运行自动秒级跳过，并已接入 `run_daily_sync.py` 与 GitHub Actions 每日自动同步。
+- **历史底座导入**：
+  - **郑商所 (`FG` / `SA`)**：自动扫描 `temp/` 下郑商所官方历史归档（`.zip` / `.txt` / `.xlsx`），将 3 位合约码（如 `SA605`）按交易日标准化为 4 位（`SA2605`），覆盖 `2023–2026` 年；
+  - **大商所 (`JM` / `J`)**：自动扫描 `temp/` 下大商所官方全品种年度压缩包（`allVarietyFtr*.zip` 内 `jm_ftr.xlsx` / `j_ftr.xlsx`），提取 `01/05/09` 合约覆盖 `2020–2026` 共 7 年历史底座；
+  - **统一清洗**：剔除千分位逗号，将无成交日或交割配对日 `<= 0.00` 的占位脏价统一置为 `NULL`。
+- **盘后每日自动增量同步**：
+  - **郑商所 (`FG` / `SA`)**：直连郑商所官方 DFS 静态文本 `FutureDataDaily.txt`，结合 `trade_calendar` 非交易日缓存低频限速补齐；
+  - **大商所 (`JM` / `J`)**：因大商所官网启用瑞数反爬（HTTP 412），采用经交叉验证与官包 0 误差的新浪财经新版日线接口 `InnerFuturesNewService.getDailyKLine`，每个交易日北京时间 `15:05` 收盘后仅拉取当前 6 个活跃合约增量补齐，绝不覆盖官包历史记录、绝不混入盘中未收盘数据。
+  - 已全部接入 `run_daily_sync.py` 与 GitHub Actions 定时任务自动同步。
 
 ---
 
@@ -118,18 +122,18 @@ futures-dragon-tiger/
   1. `schedule` 定时任务：每个工作日 UTC `07:30–11:00`（北京时间 `15:30–19:00`）每 15 分钟自动执行一次；
   2. `repository_dispatch`（`type: daily_sync`，支持外部 Webhook 远程触发）；
   3. `workflow_dispatch`（支持 GitHub Actions 页面手动触发）。
-- **执行链路与回写**：检出代码与 `data/` 资产 → 安装 `requirements.txt` → 运行 `python3 run_daily_sync.py`（龙虎榜 → 仓单 → 郑商所合约日行情）→ 若 `data/` 目录有变更，由 `github-actions[bot]` 自动提交并推送（附 `[skip ci]`）。
+- **执行链路与回写**：检出代码与 `data/` 资产 → 安装 `requirements.txt` → 运行 `python3 run_daily_sync.py`（龙虎榜 → 仓单 → 郑商所/大商所跨期日行情）→ 若 `data/` 目录有变更，由 `github-actions[bot]` 自动提交并推送（附 `[skip ci]`）。
 
 ---
 
 ## 🚀 运行与同步命令
 
-### 1. 【推荐】一键全自动顺序同步（龙虎榜 → 仓单 → 郑商所合约日行情）
+### 1. 【推荐】一键全自动顺序同步（龙虎榜 → 仓单 → 跨期合约日行情）
 ```bash
-# 1. 默认一键同步（龙虎榜近 30 日 + 仓单近 45 日 + 郑商所 SA/FG 01·05·09 增量补全）
+# 1. 默认一键同步（龙虎榜近 30 日 + 仓单近 45 日 + FG/SA/JM/J 01·05·09 增量补全）
 python3 run_daily_sync.py
 
-# 2. 全链路数据质量体检（先后核验龙虎榜、仓单与郑商所合约日行情）
+# 2. 全链路数据质量体检（先后核验龙虎榜、仓单与 4 大品种跨期日行情）
 python3 run_daily_sync.py --verify
 
 # 3. 强制重新抓取与覆盖全部目标交易日数据
@@ -149,7 +153,7 @@ python3 modules/sync_coking_coal_positions.py
 # 同步仓单数据（8 大品种，支持 --force / --past-days / --verify）
 python3 modules/sync_coking_coal_receipts.py
 
-# 同步郑商所纯碱/玻璃 01·05·09 日行情（支持 --force / --skip-temp / --date / --past-days / --verify）
+# 同步郑商所(FG/SA)+大商所(JM/J) 01·05·09 日行情（支持 --force / --skip-temp / --date / --past-days / --verify）
 python3 modules/sync_czce_spread_bars.py
 
 # SQLite 数据底座管理与表结构初始化
@@ -171,11 +175,11 @@ python3 modules/db_manager.py
 | `contract_metrics` | `trade_date, contract_code, variety, top20_long_sum, top20_short_sum, net_spread, long_percent` | 各合约多空力量比、净头寸差额、成交合计 |
 | `receipt_summaries` | `trade_date, variety, total_receipt, diff, forecast, warehouse_receipt, factory_receipt, total_tonnage` | 8 大品种日度总仓单时序趋势与去库/累库总计 |
 | `warehouse_details` | `trade_date, variety, wh_name, is_factory, region, last_receipt, today_receipt, diff, forecast, share_pct` | 指定交割库/港口持仓、区域分布及有效预报明细 |
-| `czce_daily_bars` | `trade_date, variety, contract_raw, contract_std, delivery_month, prev_settle, open, high, low, close, settle, volume, open_interest, data_source` | 郑商所纯碱/玻璃 01·05·09 官方近4年日行情（支撑跨期价差季节性大屏） |
+| `futures_daily_bars` | `exchange, trade_date, variety, contract_raw, contract_std, delivery_month, prev_settle, open, high, low, close, settle, volume, open_interest, data_source` | 多交易所重点品种（郑商所 `FG/SA` + 大商所 `JM/J`）`01·05·09` 历史与增量日行情（支撑跨期价差季节性大屏） |
 
 ### 数据写入与前端消费链路对照
 - **仓单看板 (`coking_coal_receipt.html`)**：**完整采用 SQLite 读写闭环**。`sync_coking_coal_receipts.py` 通过 `save_receipt_day()` 写入 SQLite 后，调用 `db_manager.export_receipts_to_frontend()` 全量物化导出 `data/coking_coal_receipts.json` 与 `data/coking_coal_receipts.data.js`（`window.__COKING_COAL_RECEIPT_DATA__`）。
-- **合约价差看板 (`czce_contract_spread.html`)**：**完整采用 SQLite 读写闭环**。`sync_czce_spread_bars.py` 将 `temp/` 官方归档与每日官方 `FutureDataDaily.txt` 统一写入 `czce_daily_bars` 后，调用 `db_manager.export_czce_spreads_to_frontend()` 物化导出 `data/czce_spread_bars.json` 与 `data/czce_spread_bars.data.js`（`window.__CZCE_SPREAD_DATA__`）。
+- **合约价差看板 (`czce_contract_spread.html`)**：**完整采用 SQLite 读写闭环**。`sync_czce_spread_bars.py` 将郑商所与大商所官方历史归档及每日增量统一写入 `futures_daily_bars` 后，调用 `db_manager.export_futures_spreads_to_frontend()` 物化导出 `data/czce_spread_bars.json` 与 `data/czce_spread_bars.data.js`（`window.__CZCE_SPREAD_DATA__`）。
 - **龙虎榜看板 (`coking_coal_dragon_tiger.html`)**：**SQLite 仅作增量写入归档，导出层仍由脚本本地维护**。`sync_coking_coal_positions.py` 在抓包后调用 `save_position_day()` 写入 SQLite，但增量去重读取（`load_all_daily_data`）与前端输出（`save_and_sync_html`）仍基于 `data/coking_coal_positions.json`、`.data.js` 及 HTML 内嵌 `EMBEDDED_DATA`（`db_manager.py` 中预留的 `export_positions_to_frontend()` 与 `get_missing_sync_tasks()` 尚未接入主调度）。
 
 ---

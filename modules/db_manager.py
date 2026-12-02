@@ -163,14 +163,15 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
     cur.execute("CREATE INDEX IF NOT EXISTS idx_wh_query ON warehouse_details (trade_date, variety);")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_wh_name ON warehouse_details (wh_name, trade_date);")
 
-    # 7. 郑商所重点品种 01/05/09 合约日行情表 (纯碱 SA / 玻璃 FG 跨期价差底座)
+    # 7. 多交易所重点品种 01/05/09 合约日行情表 (郑商所 SA/FG + 大商所 JM/J 跨期价差底座)
     cur.execute("""
-    CREATE TABLE IF NOT EXISTS czce_daily_bars (
+    CREATE TABLE IF NOT EXISTS futures_daily_bars (
+        exchange TEXT NOT NULL DEFAULT 'CZCE', -- 'CZCE' / 'DCE' / 'SHFE'
         trade_date TEXT NOT NULL,
-        variety TEXT NOT NULL,            -- 'SA' / 'FG'
-        contract_raw TEXT NOT NULL,       -- 郑商所原始 3 位合约码，如 'SA701'
-        contract_std TEXT NOT NULL,       -- 标准化 4 位合约码，如 'SA2701'
-        delivery_month TEXT NOT NULL,     -- '01' / '05' / '09'
+        variety TEXT NOT NULL,                 -- 'SA' / 'FG' / 'JM' / 'J'
+        contract_raw TEXT NOT NULL,            -- 原始合约码，如 'SA701' / 'jm2701'
+        contract_std TEXT NOT NULL,            -- 标准化 4 位合约码，如 'SA2701' / 'JM2701'
+        delivery_month TEXT NOT NULL,          -- '01' / '05' / '09'
         prev_settle REAL,
         open REAL,
         high REAL,
@@ -184,12 +185,29 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
         oi_change INTEGER DEFAULT 0,
         turnover REAL DEFAULT 0.0,
         delivery_settle REAL,
-        data_source TEXT DEFAULT 'czce_official',
+        data_source TEXT DEFAULT 'exchange_official',
         PRIMARY KEY (trade_date, contract_std) ON CONFLICT REPLACE
     );
     """)
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_czce_bars_var_date ON czce_daily_bars (variety, trade_date);")
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_czce_bars_var_month ON czce_daily_bars (variety, delivery_month, trade_date);")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_futures_bars_var_date ON futures_daily_bars (variety, trade_date);")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_futures_bars_var_month ON futures_daily_bars (variety, delivery_month, trade_date);")
+
+    # 平滑迁移历史旧表 czce_daily_bars -> futures_daily_bars（幂等，仅首次执行）
+    cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='czce_daily_bars';")
+    if cur.fetchone():
+        cur.execute("""
+            INSERT OR IGNORE INTO futures_daily_bars (
+                exchange, trade_date, variety, contract_raw, contract_std, delivery_month,
+                prev_settle, open, high, low, close, settle, chg_close, chg_settle,
+                volume, open_interest, oi_change, turnover, delivery_settle, data_source
+            )
+            SELECT
+                'CZCE', trade_date, variety, contract_raw, contract_std, delivery_month,
+                prev_settle, open, high, low, close, settle, chg_close, chg_settle,
+                volume, open_interest, oi_change, turnover, delivery_settle, data_source
+            FROM czce_daily_bars;
+        """)
+        cur.execute("DROP TABLE czce_daily_bars;")
 
     conn.commit()
     conn.close()
@@ -525,12 +543,23 @@ def save_position_day(
         conn.close()
 
 
-def save_czce_daily_bars(
+def _infer_exchange_code(variety: str) -> str:
+    """根据品种代码推断交易所短码 (CZCE / DCE / SHFE)"""
+    if variety in ("SA", "FG", "MA"):
+        return "CZCE"
+    if variety in ("JM", "J"):
+        return "DCE"
+    if variety in ("RB", "HC", "AO"):
+        return "SHFE"
+    return "UNKNOWN"
+
+
+def save_futures_daily_bars(
     records: List[Dict[str, Any]],
     conn: Optional[sqlite3.Connection] = None,
     db_path: str = DEFAULT_DB_PATH
 ) -> int:
-    """批量持久化郑商所纯碱/玻璃 01/05/09 合约日行情数据，并同步更新交易日历与任务状态"""
+    """批量持久化多交易所 01/05/09 合约日行情数据（郑商所 SA/FG + 大商所 JM/J），同步更新交易日历与任务状态"""
     if not records:
         return 0
 
@@ -551,9 +580,12 @@ def save_czce_daily_bars(
     rows_to_insert = []
     counts_by_key: Dict[Tuple[str, str], int] = {}
     for r in records:
+        var = r["variety"]
+        exch = r.get("exchange") or _infer_exchange_code(var)
         rows_to_insert.append((
+            exch,
             r["trade_date"],
-            r["variety"],
+            var,
             r["contract_raw"],
             r["contract_std"],
             r["delivery_month"],
@@ -570,18 +602,19 @@ def save_czce_daily_bars(
             r.get("oi_change", 0),
             r.get("turnover", 0.0),
             r.get("delivery_settle"),
-            r.get("data_source", "czce_official"),
+            r.get("data_source", "exchange_official"),
         ))
-        key = (r["trade_date"], r["variety"])
+        key = (r["trade_date"], var)
         counts_by_key[key] = counts_by_key.get(key, 0) + 1
 
     cur.executemany("""
-    INSERT INTO czce_daily_bars (
-        trade_date, variety, contract_raw, contract_std, delivery_month,
+    INSERT INTO futures_daily_bars (
+        exchange, trade_date, variety, contract_raw, contract_std, delivery_month,
         prev_settle, open, high, low, close, settle, chg_close, chg_settle,
         volume, open_interest, oi_change, turnover, delivery_settle, data_source
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(trade_date, contract_std) DO UPDATE SET
+        exchange = excluded.exchange,
         contract_raw = excluded.contract_raw,
         delivery_month = excluded.delivery_month,
         prev_settle = excluded.prev_settle,
@@ -611,13 +644,17 @@ def save_czce_daily_bars(
     return len(rows_to_insert)
 
 
-def export_czce_spreads_to_frontend(
+# 向下兼容别名
+save_czce_daily_bars = save_futures_daily_bars
+
+
+def export_futures_spreads_to_frontend(
     output_json_path: Optional[str] = None,
     output_js_path: Optional[str] = None,
-    varieties: Tuple[str, ...] = ("SA", "FG"),
+    varieties: Tuple[str, ...] = ("FG", "SA", "JM", "J"),
     db_path: str = DEFAULT_DB_PATH
 ) -> Dict[str, Any]:
-    """从 SQLite 查询并导出纯碱/玻璃 01/05/09 合约日行情，供跨期价差大屏离线与在线渲染"""
+    """从 SQLite 查询并导出郑商所(FG/SA)与大商所(JM/J) 01/05/09 合约日行情，供跨期价差大屏离线与在线渲染"""
     if not output_json_path:
         output_json_path = os.path.join(DATA_DIR, "czce_spread_bars.json")
     if not output_js_path:
@@ -630,7 +667,7 @@ def export_czce_spreads_to_frontend(
     cur.execute(f"""
         SELECT trade_date, variety, contract_std, delivery_month,
                open, high, low, close, settle, prev_settle, volume, open_interest
-        FROM czce_daily_bars
+        FROM futures_daily_bars
         WHERE variety IN ({placeholders})
           AND delivery_month IN ('01', '05', '09')
         ORDER BY trade_date ASC, variety ASC, delivery_month ASC;
@@ -648,9 +685,10 @@ def export_czce_spreads_to_frontend(
             "code": code,
             "name": meta.get("name", code),
             "desc": meta.get("desc", ""),
-            "exchange": meta.get("exchange", "郑州商品交易所 (CZCE)"),
+            "exchange": meta.get("exchange", ""),
             "unit": "元/吨",
             "ton_per_hand": meta.get("ton_per_hand", 20),
+            "years": [],
             "dates": [],
             "daily": {}
         }
@@ -676,7 +714,9 @@ def export_czce_spreads_to_frontend(
         }
 
     for code in varieties:
-        commodities_out[code]["dates"] = sorted(commodities_out[code]["daily"].keys())
+        c_dates = sorted(commodities_out[code]["daily"].keys())
+        commodities_out[code]["dates"] = c_dates
+        commodities_out[code]["years"] = sorted({int(d[:4]) for d in c_dates})
 
     all_dates = sorted(all_dates_set)
     result: Dict[str, Any] = {
@@ -696,7 +736,7 @@ def export_czce_spreads_to_frontend(
 
     tmp_js = output_js_path + ".tmp"
     js_header = (
-        "// 郑商所纯碱(SA)/玻璃(FG) 01/05/09 合约日行情离线数据垫片 (SQLite 物化导出引擎)\n"
+        "// 郑商所(FG/SA) + 大商所(JM/J) 01/05/09 合约日行情离线数据垫片 (SQLite 物化导出引擎)\n"
         f"// 同步生成时间: {result['sync_time']}\n"
         "window.__CZCE_SPREAD_DATA__ = "
     )
@@ -707,6 +747,10 @@ def export_czce_spreads_to_frontend(
     os.replace(tmp_js, output_js_path)
 
     return result
+
+
+# 向下兼容别名
+export_czce_spreads_to_frontend = export_futures_spreads_to_frontend
 
 
 # =========================================================================

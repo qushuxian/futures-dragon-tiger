@@ -66,14 +66,14 @@ def run_pipeline(extra_args: list = None) -> int:
 
     print("\n" + "#" * 72)
     print("  📊 大宗商品与期货系统 (DCE/CZCE/SHFE) 一键全自动同步流水线")
-    print("  时序规范：[1] 席位持仓龙虎榜 ──> [2] 交割仓单日报 ──> [3] 郑商所合约价差日行情")
+    print("  时序规范：[1] 席位持仓龙虎榜 ──> [2] 交割仓单日报 ──> [3] 跨期合约日行情 (CZCE+DCE)")
     print("#" * 72)
 
     # 1. 检查模块依赖文件完整性
     for path, name in [
         (POSITIONS_SCRIPT, "龙虎榜采集脚本"),
         (RECEIPTS_SCRIPT, "仓单日报采集脚本"),
-        (SPREADS_SCRIPT, "郑商所01/05/09合约日行情同步脚本"),
+        (SPREADS_SCRIPT, "郑商所/大商所01·05·09合约日行情同步脚本"),
     ]:
         if not os.path.exists(path):
             print(f"❌ 关键脚本不存在: {path} ({name})")
@@ -103,16 +103,16 @@ def run_pipeline(extra_args: list = None) -> int:
         print("\n⚠️ 仓单日报同步异常中断，跳过后续步骤。")
         return 1
 
-    # 4. 步骤三：执行郑商所纯碱/玻璃 01/05/09 日行情增量同步与价差物化
+    # 4. 步骤三：执行郑商所(SA/FG) + 大商所(JM/J) 01/05/09 日行情增量同步与价差物化
     success_spreads = run_step(
         step_num=3,
         total_steps=3,
-        title="郑商所纯碱/玻璃 01·05·09 合约日行情增量同步",
+        title="郑商所(SA/FG)与大商所(JM/J) 01·05·09 合约日行情增量同步",
         script_path=SPREADS_SCRIPT,
         extra_args=args
     )
     if not success_spreads:
-        print("\n⚠️ 郑商所合约日行情同步异常中断。")
+        print("\n⚠️ 跨期合约日行情同步异常中断。")
         return 1
 
     total_elapsed = time.time() - total_start

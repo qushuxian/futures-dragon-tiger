@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>郑商所纯碱/玻璃 01·05·09 合约季节性价差看板</title>
+    <title>跨期合约季节性价差看板 (郑商所 FG/SA · 大商所 JM/J)</title>
     <!-- Apache ECharts 金融时序图表库 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
     <!-- 引入离线数据垫片 (保障双击与 file:// 协议毫秒级打开) -->
@@ -1131,8 +1131,8 @@
 
             <div class="kpi-card card-purple">
                 <div class="kpi-title">
-                    <span>近 4 年全周期极值</span>
-                    <span class="kpi-tag" id="kpi-all-span">2023–2026</span>
+                    <span>全周期区间极值</span>
+                    <span class="kpi-tag" id="kpi-all-span">--</span>
                 </div>
                 <div class="kpi-value-row">
                     <span class="kpi-main-val" id="kpi-all-range" style="font-size: 22px;">--</span>
@@ -1154,7 +1154,7 @@
                 </div>
                 <div class="kpi-sub-row">
                     <span id="kpi-percentile-badge" class="badge-diff zero">--</span>
-                    <span id="kpi-seasonal-desc">对比近4年历史区间</span>
+                    <span id="kpi-seasonal-desc">对比全周期历史区间</span>
                 </div>
             </div>
         </section>
@@ -1221,7 +1221,7 @@
     </main>
 
     <footer>
-        郑州商品交易所 纯碱 (SA) / 玻璃 (FG) 01·05·09 合约季节性价差监控大屏 · 数据持久化于 SQLite (data/coking_coal.db) · 支持纯静态离线双击打开
+        郑商所 (FG/SA) · 大商所 (JM/J) 01·05·09 合约季节性价差监控大屏 · 数据持久化于 SQLite (data/coking_coal.db) · 支持纯静态离线双击打开
     </footer>
 
     <script>
@@ -1244,9 +1244,11 @@
             "#3B82F6", // 前1年 (蓝)
             "#10B981", // 前2年 (绿)
             "#F59E0B", // 前3年 (琥珀)
-            "#A855F7", // 更早 (紫)
-            "#06B6D4", // (青)
-            "#EC4899"  // (粉)
+            "#A855F7", // 前4年 (紫)
+            "#06B6D4", // 前5年 (青)
+            "#EC4899", // 前6年 (粉)
+            "#84CC16", // 前7年 (青柠)
+            "#14B8A6"  // 更早 (蓝绿)
         ];
 
         // 全局状态
@@ -1453,7 +1455,7 @@
             desktopBox.innerHTML = "";
             drawerBox.innerHTML = "";
 
-            const order = ["FG", "SA"];
+            const order = ["FG", "SA", "JM", "J"];
             const keys = order.filter(k => dataset.commodities[k]).concat(
                 Object.keys(dataset.commodities).filter(k => !order.includes(k))
             );
@@ -1482,14 +1484,20 @@
         function selectCommodity(code) {
             if (code === currentCommodity) return;
             currentCommodity = code;
+            tableYearFilter = "ALL";
             showAllRows = false;
             renderCommodityPills();
+            populateYearFilter();
             renderDashboard();
         }
 
         function populateYearFilter() {
             const sel = document.getElementById("table-year-filter");
-            const years = (dataset.years || []).slice().sort((a, b) => b - a);
+            const comm = dataset && dataset.commodities ? dataset.commodities[currentCommodity] : null;
+            const rawYears = (comm && comm.years && comm.years.length)
+                ? comm.years
+                : (dataset.years || []);
+            const years = rawYears.slice().sort((a, b) => b - a);
             sel.innerHTML = '<option value="ALL">全部年份</option>';
             years.forEach(y => {
                 const opt = document.createElement("option");
@@ -1497,6 +1505,7 @@
                 opt.textContent = y + "年";
                 sel.appendChild(opt);
             });
+            sel.value = tableYearFilter;
         }
 
         function updateControlLabels() {
@@ -1714,7 +1723,7 @@
             document.getElementById("kpi-seasonal-mean").textContent = formatSigned(meanVal, 1);
 
             const pctBadge = document.getElementById("kpi-percentile-badge");
-            pctBadge.textContent = `近4年分位 ${pct}%`;
+            pctBadge.textContent = `历史分位 ${pct}%`;
             if (pct >= 75) {
                 pctBadge.className = "badge-diff up";
                 document.getElementById("kpi-seasonal-desc").textContent = "处于历史偏高区间";

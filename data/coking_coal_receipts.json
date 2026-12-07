@@ -1,5 +1,5 @@
 {
-  "sync_time": "2026-12-07 10:41:27",
+  "sync_time": "2026-12-07 11:00:30",
   "latest_trade_date": "2026-12-07",
   "all_trade_dates": [
     "2025-11-03",
@@ -15192,59 +15192,18 @@
       "unit": "吨",
       "ton_per_hand": 1,
       "latest_summary": {
-        "total_receipt": 35558,
-        "last_total_receipt": 35558,
+        "total_receipt": 10058,
+        "last_total_receipt": 10058,
         "diff": 0,
         "forecast": 0,
         "warehouse_receipt": 10058,
-        "factory_receipt": 25500,
-        "active_warehouses": 4,
-        "total_tonnage": 35558.0,
+        "factory_receipt": 0,
+        "active_warehouses": 0,
+        "total_tonnage": 10058.0,
         "warehouse_tonnage": 10058.0,
-        "factory_tonnage": 25500.0
+        "factory_tonnage": 0.0
       },
-      "latest_warehouses": [
-        {
-          "name": "杭钢国贸",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 18900,
-          "today_receipt": 18900,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 53.15
-        },
-        {
-          "name": "中储南京",
-          "is_factory": false,
-          "region": "江苏指定库",
-          "last_receipt": 10058,
-          "today_receipt": 10058,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 28.29
-        },
-        {
-          "name": "镔钢集团",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 3900,
-          "today_receipt": 3900,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 10.97
-        },
-        {
-          "name": "永安资本(钢材)",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 2700,
-          "today_receipt": 2700,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 7.59
-        }
-      ],
+      "latest_warehouses": [],
       "history_trend": [
         {
           "date": "2025-11-03",
@@ -16689,14 +16648,14 @@
         },
         {
           "date": "2026-05-21",
-          "total_receipt": 54723,
+          "total_receipt": 0,
           "diff": 0,
           "forecast": 0,
-          "warehouse_receipt": 17223,
-          "factory_receipt": 37500,
-          "tonnage": 54723.0,
-          "warehouse_tonnage": 17223.0,
-          "factory_tonnage": 37500.0
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         },
         {
           "date": "2026-05-22",
@@ -18174,14 +18133,14 @@
         },
         {
           "date": "2026-12-07",
-          "total_receipt": 35558,
+          "total_receipt": 10058,
           "diff": 0,
           "forecast": 0,
           "warehouse_receipt": 10058,
-          "factory_receipt": 25500,
-          "tonnage": 35558.0,
+          "factory_receipt": 0,
+          "tonnage": 10058.0,
           "warehouse_tonnage": 10058.0,
-          "factory_tonnage": 25500.0
+          "factory_tonnage": 0.0
         }
       ]
     },

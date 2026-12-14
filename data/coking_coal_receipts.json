@@ -1,5 +1,5 @@
 {
-  "sync_time": "2026-12-14 07:40:59",
+  "sync_time": "2026-12-14 08:01:08",
   "latest_trade_date": "2026-12-14",
   "all_trade_dates": [
     "2025-11-03",
@@ -284,15 +284,15 @@
       "unit": "手",
       "ton_per_hand": 60,
       "latest_summary": {
-        "total_receipt": 0,
+        "total_receipt": 396,
         "last_total_receipt": 0,
-        "diff": 0,
+        "diff": 396,
         "forecast": 0,
-        "warehouse_receipt": 0,
+        "warehouse_receipt": 396,
         "factory_receipt": 0,
         "active_warehouses": 0,
-        "total_tonnage": 0.0,
-        "warehouse_tonnage": 0.0,
+        "total_tonnage": 23760.0,
+        "warehouse_tonnage": 23760.0,
         "factory_tonnage": 0.0
       },
       "latest_warehouses": [],
@@ -3280,13 +3280,13 @@
         },
         {
           "date": "2026-12-14",
-          "total_receipt": 0,
-          "diff": 0,
+          "total_receipt": 396,
+          "diff": 396,
           "forecast": 0,
-          "warehouse_receipt": 0,
+          "warehouse_receipt": 396,
           "factory_receipt": 0,
-          "tonnage": 0.0,
-          "warehouse_tonnage": 0.0,
+          "tonnage": 23760.0,
+          "warehouse_tonnage": 23760.0,
           "factory_tonnage": 0.0
         }
       ]
@@ -3299,15 +3299,15 @@
       "unit": "手",
       "ton_per_hand": 100,
       "latest_summary": {
-        "total_receipt": 0,
-        "last_total_receipt": 0,
+        "total_receipt": 1146,
+        "last_total_receipt": 1146,
         "diff": 0,
         "forecast": 0,
-        "warehouse_receipt": 0,
+        "warehouse_receipt": 1146,
         "factory_receipt": 0,
         "active_warehouses": 0,
-        "total_tonnage": 0.0,
-        "warehouse_tonnage": 0.0,
+        "total_tonnage": 114600.0,
+        "warehouse_tonnage": 114600.0,
         "factory_tonnage": 0.0
       },
       "latest_warehouses": [],
@@ -6295,13 +6295,13 @@
         },
         {
           "date": "2026-12-14",
-          "total_receipt": 0,
+          "total_receipt": 1146,
           "diff": 0,
           "forecast": 0,
-          "warehouse_receipt": 0,
+          "warehouse_receipt": 1146,
           "factory_receipt": 0,
-          "tonnage": 0.0,
-          "warehouse_tonnage": 0.0,
+          "tonnage": 114600.0,
+          "warehouse_tonnage": 114600.0,
           "factory_tonnage": 0.0
         }
       ]

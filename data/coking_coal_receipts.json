@@ -1,5 +1,5 @@
 {
-  "sync_time": "2026-12-15 09:26:16",
+  "sync_time": "2026-12-15 09:42:24",
   "latest_trade_date": "2026-12-15",
   "all_trade_dates": [
     "2025-11-03",
@@ -17085,14 +17085,14 @@
         },
         {
           "date": "2026-05-21",
-          "total_receipt": 54723,
+          "total_receipt": 0,
           "diff": 0,
           "forecast": 0,
-          "warehouse_receipt": 17223,
-          "factory_receipt": 37500,
-          "tonnage": 54723.0,
-          "warehouse_tonnage": 17223.0,
-          "factory_tonnage": 37500.0
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         },
         {
           "date": "2026-05-22",

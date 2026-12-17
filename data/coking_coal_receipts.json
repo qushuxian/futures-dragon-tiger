@@ -1,5 +1,5 @@
 {
-  "sync_time": "2026-12-17 11:01:34",
+  "sync_time": "2026-12-17 15:00:26",
   "latest_trade_date": "2026-12-17",
   "all_trade_dates": [
     "2025-11-03",
@@ -17187,14 +17187,14 @@
         },
         {
           "date": "2026-05-21",
-          "total_receipt": 54723,
+          "total_receipt": 0,
           "diff": 0,
           "forecast": 0,
-          "warehouse_receipt": 17223,
-          "factory_receipt": 37500,
-          "tonnage": 54723.0,
-          "warehouse_tonnage": 17223.0,
-          "factory_tonnage": 37500.0
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         },
         {
           "date": "2026-05-22",
@@ -20306,14 +20306,14 @@
         },
         {
           "date": "2026-05-21",
-          "total_receipt": 477553,
-          "diff": -4813,
+          "total_receipt": 0,
+          "diff": 0,
           "forecast": 0,
-          "warehouse_receipt": 471853,
-          "factory_receipt": 5700,
-          "tonnage": 477553.0,
-          "warehouse_tonnage": 471853.0,
-          "factory_tonnage": 5700.0
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         },
         {
           "date": "2026-05-22",
@@ -23465,14 +23465,14 @@
         },
         {
           "date": "2026-05-21",
-          "total_receipt": 577327,
-          "diff": -20215,
+          "total_receipt": 0,
+          "diff": 0,
           "forecast": 0,
-          "warehouse_receipt": 573427,
-          "factory_receipt": 3900,
-          "tonnage": 577327.0,
-          "warehouse_tonnage": 573427.0,
-          "factory_tonnage": 3900.0
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         },
         {
           "date": "2026-05-22",

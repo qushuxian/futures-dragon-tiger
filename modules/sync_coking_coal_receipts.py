@@ -252,14 +252,12 @@ def http_get_with_retry(
 
 
 def get_known_trading_dates_from_db() -> List[str]:
-    """从 SQLite 数据库读取已知交易日（交易日历、龙虎榜及已归档仓单日期并集）"""
+    """从 SQLite 数据库读取仓单与龙虎榜覆盖区间内的已知交易日（排除 7 年跨期日行情写入 trade_calendar 的远古年份）"""
     try:
         from db_manager import get_db_connection
         conn = get_db_connection()
         cur = conn.cursor()
         cur.execute("""
-            SELECT trade_date FROM trade_calendar WHERE is_trading_day = 1
-            UNION
             SELECT DISTINCT trade_date FROM contract_metrics
             UNION
             SELECT DISTINCT trade_date FROM receipt_summaries
@@ -711,6 +709,11 @@ def fetch_exchange_details_for_date(trade_date: str) -> Tuple[str, Optional[Dict
     return trade_date, czce_details, shfe_details
 
 
+def get_beijing_today() -> datetime.date:
+    """获取当前北京时间日期 (UTC+8)，避免 GitHub Actions UTC 跨日错位"""
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+
+
 def assemble_daily_snapshot(
     trade_date: str,
     em_totals_map: Dict[str, Dict[str, Dict[str, int]]],
@@ -723,7 +726,7 @@ def assemble_daily_snapshot(
     """
     严格基于真实数据装配单日仓单快照，彻底消除 500 兜底与固定比例伪造。
     """
-    today_str = datetime.date.today().strftime("%Y-%m-%d")
+    today_str = get_beijing_today().strftime("%Y-%m-%d")
     snapshot: Dict[str, Any] = {
         "trade_date": trade_date,
         "sync_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -853,7 +856,7 @@ def get_existing_receipt_dates() -> set:
     从 SQLite 查询已完整且高质量归档的交易日集合：
     - 8 个品种在 sync_task_status 中全部处于 SUCCESS 或 EMPTY_MARKET（排除 PARTIAL / FAILED）
     - 8 个品种在 receipt_summaries 中均存在
-    - 排除历史遗留异常数据（500 假兜底、负有效预报、郑商所/上期所有仓单却无仓库明细）
+    - 排除历史遗留异常数据（非大商所 500 假兜底、负有效预报、郑商所/上期所有仓单却无仓库明细）
     """
     try:
         from db_manager import get_db_connection
@@ -869,7 +872,8 @@ def get_existing_receipt_dates() -> set:
             GROUP BY r.trade_date
             HAVING COUNT(DISTINCT r.variety) >= 8
                AND SUM(CASE WHEN s.status IN ('SUCCESS', 'EMPTY_MARKET') THEN 1 ELSE 0 END) >= 8
-               AND SUM(CASE WHEN r.total_receipt = 500 AND r.diff = 0 AND r.active_warehouses = 0 THEN 1 ELSE 0 END) = 0
+               AND SUM(CASE WHEN r.variety NOT IN ('JM', 'J')
+                             AND r.total_receipt = 500 AND r.diff = 0 AND r.active_warehouses = 0 THEN 1 ELSE 0 END) = 0
                AND SUM(CASE WHEN r.forecast < 0 THEN 1 ELSE 0 END) = 0
                AND SUM(CASE WHEN r.variety IN ('SA','FG','MA','RB','AO','HC')
                              AND r.total_receipt > 0 AND r.active_warehouses = 0 THEN 1 ELSE 0 END) = 0;
@@ -879,6 +883,70 @@ def get_existing_receipt_dates() -> set:
         return dates
     except Exception:
         return set()
+
+
+def get_ancient_archived_receipt_dates(cutoff_date: str) -> set:
+    """
+    查询早于 cutoff_date 且已写入 receipt_summaries 的历史日期集合。
+    对超过回溯窗口仍因交易所官网历史页面下线而长期 PARTIAL 的远古日期（如 2025-11 初期），
+    日常增量调度不再每 15 分钟死循环重抓（仍可通过 --force 或 --date 显式重刷）。
+    """
+    try:
+        from db_manager import get_db_connection
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT trade_date
+            FROM receipt_summaries
+            WHERE trade_date < ?
+            GROUP BY trade_date
+            HAVING COUNT(DISTINCT variety) >= 8;
+        """, (cutoff_date,))
+        dates = {r["trade_date"] for r in cur.fetchall()}
+        conn.close()
+        return dates
+    except Exception:
+        return set()
+
+
+def get_existing_day_fingerprint(trade_date: str) -> Optional[Dict[str, Tuple[int, int, int, int, str]]]:
+    """获取某日 SQLite 中已落盘的仓单核心字段指纹，用于跳过无变化写入与空提交"""
+    try:
+        from db_manager import get_db_connection
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT r.variety, r.total_receipt, r.diff, r.forecast, r.active_warehouses, COALESCE(s.status, '') as status
+            FROM receipt_summaries r
+            LEFT JOIN sync_task_status s
+              ON r.trade_date = s.trade_date AND r.variety = s.variety AND s.data_type = 'receipt'
+            WHERE r.trade_date = ?;
+        """, (trade_date,))
+        rows = cur.fetchall()
+        conn.close()
+        if not rows:
+            return None
+        return {
+            r["variety"]: (r["total_receipt"], r["diff"], r["forecast"], r["active_warehouses"], r["status"])
+            for r in rows
+        }
+    except Exception:
+        return None
+
+
+def build_snapshot_fingerprint(snapshot: Dict[str, Any]) -> Dict[str, Tuple[int, int, int, int, str]]:
+    """构造内存仓单快照的对比指纹"""
+    fp: Dict[str, Tuple[int, int, int, int, str]] = {}
+    for code, info in snapshot.get("commodities", {}).items():
+        sm = info.get("summary", {})
+        fp[code] = (
+            int(sm.get("total_receipt", 0)),
+            int(sm.get("diff", 0)),
+            int(sm.get("forecast", 0)),
+            int(sm.get("active_warehouses", 0)),
+            str(info.get("sync_status", "")),
+        )
+    return fp
 
 
 def sync_all_receipts(
@@ -892,7 +960,7 @@ def sync_all_receipts(
     init_db()
 
     db_dates = get_known_trading_dates_from_db()
-    em_totals_map, em_latest_by_sym = fetch_eastmoney_real_totals(page_size=max(200, len(db_dates) + 30))
+    em_totals_map, em_latest_by_sym = fetch_eastmoney_real_totals(page_size=min(400, max(200, len(db_dates) + 30)))
 
     min_db_date = min(db_dates) if db_dates else "2026-06-15"
     qh_totals_map, qh_latest_by_sym = fetch_99qh_real_totals(min_date=min_db_date)
@@ -928,12 +996,19 @@ def sync_all_receipts(
         all_dates = all_dates[-past_days:]
 
     existing_dates = set() if force else get_existing_receipt_dates()
+    if not force and not target_dates:
+        # 超过 21 天前的远古已落盘日期不再每 15 分钟死循环重抓（如上期所已下线的远古页面）
+        retry_cutoff_str = (get_beijing_today() - datetime.timedelta(days=21)).strftime("%Y-%m-%d")
+        existing_dates |= get_ancient_archived_receipt_dates(retry_cutoff_str)
     dates_to_sync = [d for d in all_dates if d not in existing_dates]
 
     if not dates_to_sync:
         latest_date = all_dates[-1] if all_dates else "无"
-        print(f"⏩ 所有目标交易日 ({len(all_dates)} 天) 均已在 SQLite 中高质量归档 (最新: {latest_date})，无需重抓 (加 --force 可强制全量刷新)")
-        build_aggregate_output()
+        print(f"⏩ 所有目标交易日 ({len(all_dates)} 天) 均已在 SQLite 中归档完成 (最新: {latest_date})，无需重抓 (加 --force 可强制全量刷新)")
+        if not os.path.exists(JSON_OUTPUT_PATH) or not os.path.exists(JS_OUTPUT_PATH):
+            build_aggregate_output()
+        else:
+            print("⏩ 前端仓单发布文件已是最新，跳过重写时间戳（避免无意义空提交）。")
         return
 
     print(f"📦 [仓单采集引擎] 开始同步 {len(dates_to_sync)} 个交易日 (已完备跳过: {len(all_dates) - len(dates_to_sync)} 天)...")
@@ -963,8 +1038,6 @@ def sync_all_receipts(
             czce_details=cz,
             shfe_details=sh,
         )
-        save_receipt_day(t_date, snapshot)
-        synced_count += 1
 
         day_partials = [
             c for c, info in snapshot["commodities"].items()
@@ -973,13 +1046,26 @@ def sync_all_receipts(
         if day_partials:
             partial_dates.append(f"{t_date}({','.join(day_partials)})")
 
+        # 非强制模式下，若新抓取结果与库内现有记录完全一致，则跳过写库，避免无意义修改 SQLite 二进制文件
+        if not force:
+            old_fp = get_existing_day_fingerprint(t_date)
+            if old_fp is not None and old_fp == build_snapshot_fingerprint(snapshot):
+                print(f"  ⏩ [{t_date}] 仓单数据较库内无实质变化，跳过重复落盘")
+                continue
+
+        save_receipt_day(t_date, snapshot)
+        synced_count += 1
+
         if (idx + 1) % 15 == 0 or (idx + 1) == len(dates_to_sync):
             print(f"  -> 已入库: {t_date} ({idx + 1}/{len(dates_to_sync)})")
 
-    print(f"✅ [仓单采集引擎] SQLite 入库完成，本次更新: {synced_count} 天。")
+    print(f"✅ [仓单采集引擎] SQLite 入库完成，本次实际更新: {synced_count} 天。")
     if partial_dates:
         print(f"⏳ 待补齐 PARTIAL 日期（下次调度将自动刷新）: {partial_dates[-5:]}")
-    build_aggregate_output()
+    if synced_count > 0 or force or not os.path.exists(JSON_OUTPUT_PATH) or not os.path.exists(JS_OUTPUT_PATH):
+        build_aggregate_output()
+    else:
+        print("⏩ 本次无新增仓单变更，跳过重写前端发布文件（避免无意义时间戳提交）。")
 
 
 def build_aggregate_output() -> None:
@@ -1011,11 +1097,12 @@ def verify_data_quality() -> bool:
 
     issues: List[str] = []
 
-    # 1. 检查疑似 500 假值（不含真正恰好为 500 且有仓库明细/有变动的日期）
+    # 1. 检查疑似 500 假值（排除大商所 JM/J 天然无仓库明细的真实 500 手记录）
     cur.execute("""
         SELECT trade_date, variety, total_receipt, diff, active_warehouses
         FROM receipt_summaries
-        WHERE total_receipt = 500 AND diff = 0 AND active_warehouses = 0
+        WHERE variety NOT IN ('JM', 'J')
+          AND total_receipt = 500 AND diff = 0 AND active_warehouses = 0
         ORDER BY trade_date DESC;
     """)
     fake_500_rows = cur.fetchall()

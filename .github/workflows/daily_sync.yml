@@ -14,20 +14,26 @@ on:
     - cron: '*/15 8,9,10 * * 1-5'
     - cron: '0 11 * * 1-5'
 
+# 串行并发锁：杜绝多个定时触发任务并行运行导致 git push 抢推冲突 (exit code 1)
+concurrency:
+  group: daily-futures-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: write # 赋予 Actions 回写提交数据的写权限
 
     steps:
       - name: 检出代码 (包含完整历史数据与 SQLite 数据库)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          fetch-depth: 5
 
       - name: 配置 Python 环境
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.10'
           cache: 'pip'
@@ -44,14 +50,49 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
+          git config --local http.postBuffer 524288000
 
-          # 暂存数据目录 (包括 SQLite 库与前端物化 json / js 垫片)
+          # 还原采集脚本顺带修改的非 data/ 文件（如内嵌 HTML 备用快照），避免阻塞后续 rebase 或触发空提交
+          git checkout -- coking_coal_dragon_tiger.html 2>/dev/null || true
+
+          # 仅暂存数据目录 (包括 SQLite 库与前端物化 json / js 垫片)
           git add data/
 
-          if ! git diff-index --quiet HEAD; then
-            echo "检测到数据更新，正在提交并回写仓库..."
-            git commit -m "chore(data): auto-sync dragon-tiger & receipts $(date +'%Y-%m-%d %H:%M') [skip ci]"
-            git push
-          else
+          # 严格检查暂存区是否有实质数据更新（--cached 避免工作区未暂存文件误报）
+          if git diff --cached --quiet; then
             echo "数据已是最新或无需更新，跳过提交。"
+            exit 0
           fi
+
+          echo "检测到数据更新，正在提交并回写仓库..."
+          COMMIT_MSG="chore(data): auto-sync dragon-tiger & receipts $(date +'%Y-%m-%d %H:%M') [skip ci]"
+          git commit -m "$COMMIT_MSG"
+
+          # 带拉取变基与容灾重试的推送（即使同步期间有人工代码提交也能平滑合入）
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "✅ 数据回写推送成功！"
+              exit 0
+            fi
+            echo "⚠️ 第 ${i} 次推送遇到远程新提交，正在拉取最新代码并合并重试..."
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "⚠️ 检测到 data/ 文件冲突，基于最新 origin/main 保留本次最新采集数据重建提交..."
+              TMP_DATA=$(mktemp -d)
+              cp -a data/. "$TMP_DATA/"
+              git reset --hard origin/main
+              cp -a "$TMP_DATA/." data/
+              rm -rf "$TMP_DATA"
+              git add data/
+              if git diff --cached --quiet; then
+                echo "最新采集数据与远程一致，无需重复推送。"
+                exit 0
+              fi
+              git commit -m "$COMMIT_MSG"
+            fi
+            sleep 3
+          done
+
+          echo "❌ 多次重试推送仍失败，请检查远程仓库状态。"
+          exit 1

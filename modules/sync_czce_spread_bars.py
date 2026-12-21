@@ -511,7 +511,7 @@ def sync_dce_incremental_bars(
     force: bool = False,
     past_days: Optional[int] = None,
     target_dates: Optional[List[str]] = None,
-) -> None:
+) -> int:
     """
     大商所 JM/J 01·05·09 自动增量同步（新浪新版日线接口）：
     - 仅拉取增量窗口内活跃的 6 个合约（JM/J 各 01/05/09），耗时 ~1 秒；
@@ -532,6 +532,8 @@ def sync_dce_incremental_bars(
     max_closed_str = max_closed_date.strftime("%Y-%m-%d")
 
     dates_by_var, official_keys, latest_dce_date = get_dce_db_state()
+    latest_jm = max(dates_by_var["JM"]) if dates_by_var["JM"] else ""
+    latest_j = max(dates_by_var["J"]) if dates_by_var["J"] else ""
 
     target_date_set = set(target_dates) if target_dates else None
     if target_date_set:
@@ -542,12 +544,17 @@ def sync_dce_incremental_bars(
         scan_end = max_closed_date
     elif latest_dce_date:
         latest_dt = datetime.datetime.strptime(latest_dce_date, "%Y-%m-%d").date()
-        if not force and latest_dce_date >= max_closed_str and len(dates_by_var["JM"]) == len(dates_by_var["J"]):
+        if (
+            not force
+            and latest_jm >= max_closed_str
+            and latest_j >= max_closed_str
+            and len(dates_by_var["JM"]) == len(dates_by_var["J"])
+        ):
             print(
                 f"⏩ 焦煤(JM)/焦炭(J) 01·05·09 合约日行情均已完整同步 "
                 f"(JM={len(dates_by_var['JM'])}日, J={len(dates_by_var['J'])}日，最新: {latest_dce_date})。"
             )
-            return
+            return 0
         scan_start = (latest_dt - datetime.timedelta(days=30)) if force else (latest_dt - datetime.timedelta(days=3))
         scan_end = max_closed_date
     else:
@@ -624,8 +631,10 @@ def sync_dce_incremental_bars(
         saved_dce = save_futures_daily_bars(new_records)
         dates_added = sorted({r["trade_date"] for r in new_records})
         print(f"✅ [大商所增量同步] 成功写入 {saved_dce} 条 JM/J 日行情 ({dates_added[0]} ~ {dates_added[-1]})。")
+        return saved_dce
     else:
         print(f"⏩ [大商所增量同步] 区间内无新增收盘日线（最新已同步至 {latest_dce_date or '无'}）。")
+        return 0
 
 
 # =========================================================================
@@ -783,12 +792,15 @@ def sync_czce_spread_bars(
     dce_dates_by_var, _, _ = get_dce_db_state()
     existing_dce_days = len(dce_dates_by_var["JM"] & dce_dates_by_var["J"])
 
+    total_written = 0
+
     # 1. 本地 temp 历史包导入（郑商所 + 大商所各自按需冷启动，或指定 --force 时执行）
     if not skip_temp and os.path.isdir(TEMP_DIR):
         if force or existing_czce_days < 700:
             czce_temp_records = import_local_temp_files(TEMP_DIR)
             if czce_temp_records:
                 saved = save_futures_daily_bars(czce_temp_records)
+                total_written += saved
                 print(f"✅ [郑商所历史底座] 已将 temp/ 中 {saved} 条 SA/FG 01·05·09 日行情写入 SQLite。")
                 complete_by_var, non_trading = get_db_daily_bar_coverage()
 
@@ -797,6 +809,7 @@ def sync_czce_spread_bars(
             dce_temp_records = import_dce_temp_files(TEMP_DIR)
             if dce_temp_records:
                 saved_dce = save_futures_daily_bars(dce_temp_records)
+                total_written += saved_dce
                 print(f"✅ [大商所历史底座] 已将 temp/ 中 {saved_dce} 条 JM/J 01·05·09 日行情写入 SQLite。")
 
     # 2. 郑商所 SA/FG 官方按日增量同步
@@ -846,6 +859,7 @@ def sync_czce_spread_bars(
 
         if fetched_records:
             saved_inc = save_futures_daily_bars(fetched_records)
+            total_written += saved_inc
             print(f"✅ [郑商所增量同步] 成功写入 {saved_inc} 条 SA/FG 日行情记录至 SQLite。")
         if confirmed_holidays:
             mark_non_trading_dates(confirmed_holidays)
@@ -854,12 +868,15 @@ def sync_czce_spread_bars(
             print(f"⚠️ 以下日期拉取未成功（下次调度将自动重试）: {failed_dates[:8]}")
 
     # 3. 大商所 JM/J 自动增量同步
-    sync_dce_incremental_bars(force=force, past_days=past_days, target_dates=target_dates)
+    total_written += sync_dce_incremental_bars(force=force, past_days=past_days, target_dates=target_dates)
 
-    # 4. 从 SQLite 统一物化导出 4 大品种 (FG/SA/JM/J) 前端消费文件
-    export_futures_spreads_to_frontend(JSON_OUTPUT_PATH, JS_OUTPUT_PATH, varieties=TARGET_VARIETIES)
-    print(f"📊 [SQLite 聚合发布] 已生成: {JSON_OUTPUT_PATH} ({os.path.getsize(JSON_OUTPUT_PATH) // 1024} KB)")
-    print(f"🚀 [SQLite 离线垫片] 已生成: {JS_OUTPUT_PATH} ({os.path.getsize(JS_OUTPUT_PATH) // 1024} KB)")
+    # 4. 仅在有新增日行情写入或前端发布文件缺失时物化导出，避免无变化空提交
+    if total_written > 0 or force or not os.path.exists(JSON_OUTPUT_PATH) or not os.path.exists(JS_OUTPUT_PATH):
+        export_futures_spreads_to_frontend(JSON_OUTPUT_PATH, JS_OUTPUT_PATH, varieties=TARGET_VARIETIES)
+        print(f"📊 [SQLite 聚合发布] 已生成: {JSON_OUTPUT_PATH} ({os.path.getsize(JSON_OUTPUT_PATH) // 1024} KB)")
+        print(f"🚀 [SQLite 离线垫片] 已生成: {JS_OUTPUT_PATH} ({os.path.getsize(JS_OUTPUT_PATH) // 1024} KB)")
+    else:
+        print("⏩ 本次无新增跨期日行情记录，跳过重写前端发布文件（避免无意义时间戳提交）。")
 
 
 def verify_czce_spread_data() -> bool:
@@ -894,8 +911,10 @@ def verify_czce_spread_data() -> bool:
         print(f"  📌 [{s['exchange']:4s}] {s['variety']:2s} | {s['yr']}年: {s['days']:3d} 交易日, {s['rows']:3d} 条记录 ({s['min_d']} ~ {s['max_d']})")
 
     issues: List[str] = []
+    soft_warnings: List[str] = []
+    today_bj_str = get_beijing_now().strftime("%Y-%m-%d")
 
-    # 1. 检查 CZCE (SA/FG) 每日必须严格完整 3 个合约
+    # 1. 检查 CZCE (SA/FG) 每日必须严格完整 3 个合约（当日盘后陆续出数窗口降级为软告警，不中断流程）
     cur.execute("""
         SELECT variety, trade_date, COUNT(DISTINCT delivery_month) as m_cnt
         FROM futures_daily_bars
@@ -904,8 +923,12 @@ def verify_czce_spread_data() -> bool:
         HAVING m_cnt != 3;
     """)
     incomplete_czce = cur.fetchall()
-    if incomplete_czce:
-        issues.append(f"郑商所存在非 3 合约完整日 {len(incomplete_czce)} 条: {[dict(r) for r in incomplete_czce[:5]]}")
+    hist_inc_czce = [dict(r) for r in incomplete_czce if r["trade_date"] < today_bj_str]
+    today_inc_czce = [dict(r) for r in incomplete_czce if r["trade_date"] >= today_bj_str]
+    if hist_inc_czce:
+        issues.append(f"郑商所历史存在非 3 合约完整日 {len(hist_inc_czce)} 条: {hist_inc_czce[:5]}")
+    if today_inc_czce:
+        soft_warnings.append(f"郑商所今日 ({today_bj_str}) 尚在陆续披露中，下次定时任务将自动补齐: {today_inc_czce}")
 
     # 2. 检查 DCE 官方归档日必须严格完整 3 个合约（新浪增量日允许低流动性无成交合约自然缺省）
     cur.execute("""
@@ -929,7 +952,7 @@ def verify_czce_spread_data() -> bool:
     if zero_p > 0:
         issues.append(f"存在 {zero_p} 条未清洗的 <= 0.00 脏价格记录")
 
-    # 4. 检查各交易所内部品种交易日期对齐情况
+    # 4. 检查各交易所内部品种交易日期对齐情况（当日盘后分批出数造成的临时 1 天未对齐降级为软告警）
     for exch_name, pair_vars in (("郑商所 SA/FG", ("SA", "FG")), ("大商所 JM/J", ("JM", "J"))):
         cur.execute("""
             SELECT trade_date, COUNT(DISTINCT variety) as v_cnt
@@ -938,9 +961,13 @@ def verify_czce_spread_data() -> bool:
             GROUP BY trade_date
             HAVING v_cnt < 2;
         """, pair_vars)
-        unaligned = cur.fetchall()
-        if unaligned:
-            issues.append(f"{exch_name} 日期未对齐 {len(unaligned)} 天: {[r['trade_date'] for r in unaligned[:5]]}")
+        unaligned = [r["trade_date"] for r in cur.fetchall()]
+        hist_unaligned = [d for d in unaligned if d < today_bj_str]
+        today_unaligned = [d for d in unaligned if d >= today_bj_str]
+        if hist_unaligned:
+            issues.append(f"{exch_name} 历史日期未对齐 {len(hist_unaligned)} 天: {hist_unaligned[:5]}")
+        if today_unaligned:
+            soft_warnings.append(f"{exch_name} 今日 ({today_bj_str}) 品种出数时间差暂未对齐（下次调度将自动补齐）: {today_unaligned}")
 
     # 5. 打印最新交易日 4 大品种收盘价及价差
     print("\n🎯 各品种最新交易日 01·05·09 收盘价与月间价差:")
@@ -975,8 +1002,13 @@ def verify_czce_spread_data() -> bool:
 
     conn.close()
 
+    if soft_warnings:
+        print("\n⏳ 当日盘后临时提示（不阻断流水线，下次调度将自动补全）:")
+        for sw in soft_warnings:
+            print(f"  - {sw}")
+
     if issues:
-        print("\n⚠️ 体检发现以下异常:")
+        print("\n⚠️ 体检发现以下历史/数据异常:")
         for iss in issues:
             print(f"  - {iss}")
         print("=" * 76)

@@ -395,30 +395,62 @@ def check_trade_day(date_str):
     return False
 
 
-def get_past_n_trade_dates(n=30, end_date=None):
-    """从 end_date 倒推探测最近的 n 个有效期货交易日"""
+def get_beijing_today():
+    """获取当前北京时间日期 (UTC+8)，避免 GitHub Actions UTC 跨日错位"""
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+
+
+def get_known_non_trading_dates():
+    """从 SQLite 交易日历读取已确认的非交易日集合（避免节假日反复探测）"""
+    try:
+        from db_manager import get_db_connection
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("SELECT trade_date FROM trade_calendar WHERE is_trading_day = 0;")
+        dates = {r["trade_date"] for r in cur.fetchall() if r["trade_date"]}
+        conn.close()
+        return dates
+    except Exception:
+        return set()
+
+
+def get_past_n_trade_dates(n=30, end_date=None, known_complete_dates=None, known_non_trading_dates=None):
+    """从 end_date 倒推探测最近的 n 个有效期货交易日（优先信任本地已完整归档日历，避免重复网络探测）"""
+    today_bj = get_beijing_today()
+    today_str = today_bj.strftime("%Y-%m-%d")
     if not end_date:
-        curr = datetime.date.today()
+        curr = today_bj
     elif isinstance(end_date, str):
         curr = datetime.datetime.strptime(end_date, "%Y-%m-%d").date()
     else:
         curr = end_date
 
+    known_complete = set(known_complete_dates or ())
+    known_holidays = set(known_non_trading_dates or ())
+
     trade_dates = []
     checked = 0
+    probed_net = 0
     max_check = n * 3  # 最多回溯探测约3倍天数以跨过节假日
-    
-    print(f"🔍 正在智能回溯探测过去 {n} 个有效交易日历...")
+
+    print(f"🔍 正在智能回溯探测过去 {n} 个有效交易日历 (本地已完整归档缓存: {len(known_complete)} 天)...")
     while len(trade_dates) < n and checked < max_check:
         # 跳过周六周日
         if curr.weekday() < 5:
             ds = curr.strftime("%Y-%m-%d")
-            if check_trade_day(ds):
+            if ds in known_complete:
                 trade_dates.append(ds)
-                print(f"   [{len(trade_dates)}/{n}] 发现有效交易日: {ds}")
+            elif ds in known_holidays and ds != today_str:
+                pass
+            else:
+                probed_net += 1
+                if check_trade_day(ds):
+                    trade_dates.append(ds)
+                    print(f"   [{len(trade_dates)}/{n}] 联网发现有效交易日: {ds}")
         curr -= datetime.timedelta(days=1)
         checked += 1
 
+    print(f"   ✅ 日历探测完成：共确定 {len(trade_dates)} 个交易日 (本地缓存命中 {len(trade_dates) - sum(1 for d in trade_dates if d not in known_complete)} 天，实际联网探测 {probed_net} 天)")
     trade_dates.sort()  # 按日期升序排列
     return trade_dates
 
@@ -753,39 +785,54 @@ def refetch_missing_history(target_dates=None):
 
 def run_sync(query_date=None, target_dates=None, past_days=None, force=False):
     output_path = os.path.join(DATA_DIR, "coking_coal_positions.json")
+    data_js_path = os.path.splitext(output_path)[0] + ".data.js"
     html_path = os.path.join(PROJECT_ROOT, "coking_coal_dragon_tiger.html")
 
-    # 1. 从 data/daily 加载已有历史
+    # 1. 从 data/daily / JSON 加载已有历史
     existing_history = load_all_daily_data()
+
+    # 计算本地已完整归档的交易日集合（供日历探测零耗时命中）
+    known_complete_dates = set()
+    if not force:
+        for d_key, snap in existing_history.items():
+            prev_contracts = snap.get("contracts", [])
+            cbc = snap.get("contracts_by_commodity", {})
+            has_missing = any(len(cbc.get(p, [])) == 0 for p in COMMODITY_META.keys())
+            if len(prev_contracts) >= 20 and not has_missing:
+                known_complete_dates.add(d_key)
+
+    known_non_trading = get_known_non_trading_dates()
 
     # 2. 计算待抓取的目标日期列表
     dates_to_sync = []
     if past_days:
-        dates_to_sync = get_past_n_trade_dates(n=past_days)
+        dates_to_sync = get_past_n_trade_dates(
+            n=past_days,
+            known_complete_dates=known_complete_dates,
+            known_non_trading_dates=known_non_trading,
+        )
     elif target_dates:
         dates_to_sync = sorted(list(set(target_dates)))
     elif query_date:
         dates_to_sync = [query_date]
     else:
-        today_str = datetime.date.today().strftime("%Y-%m-%d")
+        today_str = get_beijing_today().strftime("%Y-%m-%d")
         dates_to_sync = [today_str]
 
     print(f"🚀 准备同步期货龙虎榜，目标计划交易日 ({len(dates_to_sync)} 天): {dates_to_sync}")
-    print(f"📂 本地 data/daily 已归档历史 ({len(existing_history)} 天): {sorted(list(existing_history.keys()))}")
+    print(f"📂 本地已归档历史 ({len(existing_history)} 天，其中完整 {len(known_complete_dates)} 天)")
     if force:
         print(f"⚡ 已开启 --force 强制覆盖模式，将重新抓取并更新指定的交易日！")
 
     # 3. 逐天并发抓取缺失或待更新数据
     total_dates = len(dates_to_sync)
+    updated_count = 0
     for idx, t_date in enumerate(dates_to_sync, start=1):
         # 非强制模式下，若已存在完整数据，自动跳过（包含当天已归档完整数据）
-        if not force and t_date in existing_history:
-            prev_contracts = existing_history[t_date].get("contracts", [])
-            cbc = existing_history[t_date].get("contracts_by_commodity", {})
-            has_missing = any(len(cbc.get(p, [])) == 0 for p in COMMODITY_META.keys())
-            if len(prev_contracts) >= 20 and not has_missing:
-                print(f"[{idx}/{total_dates}] ⏩ 日期 {t_date} 已完整存在 ({len(prev_contracts)} 个合约)，自动跳过 (加 --force 可强制重刷)")
-                continue
+        if not force and t_date in known_complete_dates:
+            prev_cnt = len(existing_history[t_date].get("contracts", []))
+            print(f"[{idx}/{total_dates}] ⏩ 日期 {t_date} 已完整存在 ({prev_cnt} 个合约)，自动跳过 (加 --force 可强制重刷)")
+            continue
 
         t_start = time.time()
         print(f"[{idx}/{total_dates}] ⏳ 正在多线程并发抓取交易日 [{t_date}] 的各品种龙虎榜...")
@@ -794,23 +841,30 @@ def run_sync(query_date=None, target_dates=None, past_days=None, force=False):
         elapsed = time.time() - t_start
 
         if c_count > 0:
+            # 若目标日期尚未出数导致源站回落到已完整归档的旧交易日，则跳过无意义覆写
+            if not force and real_date != t_date and real_date in known_complete_dates:
+                print(f"[{idx}/{total_dates}] ⏩ [{t_date}] 交易所尚未披露今日龙虎榜（源站返回最近交易日 {real_date} 已完整存在），跳过覆写")
+                continue
             existing_history[real_date] = day_snapshot
             # 单日独立原子落盘
             daily_file = save_single_daily_data(real_date, day_snapshot)
+            updated_count += 1
             log_dest = daily_file if daily_file else "SQLite 数据库"
             print(f"[{idx}/{total_dates}] ✅ [{real_date}] 同步成功！耗时: {elapsed:.2f}s, 获取活跃合约 {c_count} 个, 已持久化至: {log_dest}")
-            # 同步刷新全局聚合层
-            save_and_sync_html(existing_history, output_path, html_path)
         else:
-            print(f"[{idx}/{total_dates}] ℹ️ [{t_date}] 无有效合约数据（可能为非交易日或休市）")
+            print(f"[{idx}/{total_dates}] ℹ️ [{t_date}] 无有效合约数据（可能为非交易日或尚未披露）")
 
-    # 最终汇总保存
-    save_and_sync_html(existing_history, output_path, html_path)
+    # 仅在有新数据或输出物缺失时刷新发布文件，避免无变化空提交
+    if updated_count > 0 or not os.path.exists(output_path) or not os.path.exists(data_js_path):
+        save_and_sync_html(existing_history, output_path, html_path)
+    else:
+        print("⏩ 本次无新增龙虎榜数据，跳过重写前端发布文件（避免无意义时间戳提交）。")
+
     all_dates = sorted(list(existing_history.keys()))
     latest_date = all_dates[-1] if all_dates else "无"
     print(f"\n🎉 同步与归档调度完毕！")
     print(f"📊 当前最新交易日: {latest_date}")
-    print(f"📁 单日归档总天数: {len(existing_history)} 天 (位于 data/daily/)")
+    print(f"📁 单日归档总天数: {len(existing_history)} 天")
     print(f"💾 前端全局聚合已同步在: {output_path}")
 
     return output_path

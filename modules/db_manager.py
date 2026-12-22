@@ -633,9 +633,17 @@ def save_futures_daily_bars(
         data_source = excluded.data_source;
     """, rows_to_insert)
 
-    for (t_date, var), cnt in counts_by_key.items():
-        status = "SUCCESS" if cnt >= 3 else "PARTIAL"
-        update_task_status(t_date, var, "daily_bar", status, record_count=cnt, conn=conn)
+    # 查询写入后各 (trade_date, variety) 在库中的实际不重复交割月份数，兼容部分补录 (如 FG 补录 03/07/11)
+    for (t_date, var), _ in counts_by_key.items():
+        cur.execute(
+            "SELECT COUNT(DISTINCT delivery_month) AS cnt FROM futures_daily_bars WHERE trade_date = ? AND variety = ?;",
+            (t_date, var),
+        )
+        row_cnt = cur.fetchone()
+        actual_cnt = row_cnt["cnt"] if row_cnt else 0
+        expected_cnt = 6 if var == "FG" else 3
+        status = "SUCCESS" if actual_cnt >= expected_cnt else "PARTIAL"
+        update_task_status(t_date, var, "daily_bar", status, record_count=actual_cnt, conn=conn)
 
     if should_close:
         conn.commit()
@@ -669,7 +677,10 @@ def export_futures_spreads_to_frontend(
                open, high, low, close, settle, prev_settle, volume, open_interest
         FROM futures_daily_bars
         WHERE variety IN ({placeholders})
-          AND delivery_month IN ('01', '05', '09')
+          AND (
+              (variety = 'FG' AND delivery_month IN ('01', '03', '05', '07', '09', '11'))
+              OR (variety != 'FG' AND delivery_month IN ('01', '05', '09'))
+          )
         ORDER BY trade_date ASC, variety ASC, delivery_month ASC;
     """, list(varieties))
     rows = cur.fetchall()
@@ -688,6 +699,7 @@ def export_futures_spreads_to_frontend(
             "exchange": meta.get("exchange", ""),
             "unit": "元/吨",
             "ton_per_hand": meta.get("ton_per_hand", 20),
+            "months": ["01", "03", "05", "07", "09", "11"] if code == "FG" else ["01", "05", "09"],
             "years": [],
             "dates": [],
             "daily": {}

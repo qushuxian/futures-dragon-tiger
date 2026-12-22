@@ -289,6 +289,99 @@
             box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
         }
 
+        /* 玻璃非主力价差组合下拉按钮与悬浮菜单 */
+        .extra-pair-dropdown {
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .extra-pair-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .extra-pair-trigger .dropdown-caret {
+            font-size: 9px;
+            opacity: 0.8;
+            transition: transform 0.16s ease;
+        }
+
+        .extra-pair-trigger[aria-expanded="true"] .dropdown-caret {
+            transform: rotate(180deg);
+        }
+
+        .extra-pair-menu {
+            display: none;
+            position: fixed;
+            z-index: 260;
+            min-width: 162px;
+            padding: 6px;
+            border-radius: 10px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+        }
+
+        body.theme-light .extra-pair-menu {
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.15);
+        }
+
+        .extra-pair-menu.open {
+            display: block;
+        }
+
+        .extra-pair-menu-header {
+            padding: 3px 8px 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .extra-pair-option {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 9px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.14s ease, color 0.14s ease;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .extra-pair-option:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        .extra-pair-option.active {
+            background-color: var(--color-primary-bg);
+            color: var(--color-primary);
+        }
+
+        .extra-pair-opt-tag {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-dim);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .extra-pair-option.active .extra-pair-opt-tag {
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+
         .drawer-control-block {
             display: flex;
             flex-direction: column;
@@ -491,6 +584,318 @@
             padding: 20px;
             background: var(--bg-subtle);
             border-radius: var(--radius-md);
+        }
+
+        .panel-header-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brush-hint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: var(--color-primary-bg);
+            color: var(--color-primary);
+            border: 1px solid rgba(59, 130, 246, 0.28);
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        /* ====== 框选区间双合约 K 线 + 量仓对比弹窗 ====== */
+        .kline-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 320;
+            background: rgba(5, 10, 20, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        body.theme-light .kline-modal-overlay {
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .kline-modal-overlay.show {
+            opacity: 1;
+        }
+
+        .kline-modal-container {
+            width: min(1240px, 96vw);
+            max-height: 93vh;
+            overflow-y: auto;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            overscroll-behavior: contain;
+        }
+
+        body.theme-light .kline-modal-container {
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+        }
+
+        .kline-modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            background-color: var(--bg-card-header);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .kline-modal-title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .kline-modal-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .kline-modal-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .kline-modal-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background-color: var(--color-primary-bg);
+            color: var(--color-primary);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .kline-modal-range-tag {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .kline-modal-roll-bar {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 11.5px;
+            color: var(--color-gold);
+        }
+
+        .kline-roll-pill {
+            padding: 2px 8px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .kline-roll-pill.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #FFFFFF;
+        }
+
+        .kline-modal-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            font-size: 15px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .kline-modal-close:hover {
+            color: var(--text-main);
+            border-color: var(--border-light);
+            background: var(--bg-subtle);
+        }
+
+        .kline-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 12px 18px 4px;
+        }
+
+        @media (max-width: 820px) {
+            .kline-summary-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kline-sum-card {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .kline-sum-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .kline-sum-val {
+            font-size: 14px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-main);
+        }
+
+        .kline-sum-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kline-stack-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 10px 18px 16px;
+        }
+
+        .kline-leg-panel {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 12px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kline-leg-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 0 4px;
+        }
+
+        .kline-leg-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .kline-leg-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .kline-leg-pill.near {
+            background: var(--color-up-bg);
+            color: var(--color-up);
+        }
+
+        .kline-leg-pill.far {
+            background: var(--color-primary-bg);
+            color: var(--color-primary);
+        }
+
+        .kline-leg-stats {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .kline-chart-box {
+            width: 100%;
+            height: 295px;
+        }
+
+        @media (max-width: 768px) {
+            .kline-chart-box {
+                height: 250px;
+            }
+            .brush-hint-pill {
+                display: none !important;
+            }
+        }
+
+        .spread-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            background: rgba(15, 23, 42, 0.94);
+            color: #F9FAFB;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 400;
+            white-space: nowrap;
+        }
+
+        .spread-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
         /* 下层明细表格 */
@@ -1024,6 +1429,18 @@
                         <button type="button" class="seg-btn" data-pair="09-01">09 - 01</button>
                     </div>
                 </div>
+                <div class="drawer-control-row" id="drawer-extra-pair-row">
+                    <span class="drawer-control-label">其他组合 (玻璃非主力)</span>
+                    <select class="year-select" id="drawer-extra-pair-select" title="选择玻璃非主力合约价差组合">
+                        <option value="">其他组合 (未选择)</option>
+                        <option value="03-05">03 - 05 (3-5)</option>
+                        <option value="05-07">05 - 07 (5-7)</option>
+                        <option value="07-09">07 - 09 (7-9)</option>
+                        <option value="09-11">09 - 11 (9-11)</option>
+                        <option value="11-01">11 - 01 (11-1)</option>
+                        <option value="01-03">01 - 03 (1-3)</option>
+                    </select>
+                </div>
                 <div class="drawer-control-row">
                     <span class="drawer-control-label">价格口径</span>
                     <div class="segmented-group">
@@ -1036,7 +1453,7 @@
                 <div class="drawer-control-row">
                     <span class="drawer-control-label">跨期口径</span>
                     <div class="segmented-group">
-                        <button type="button" class="seg-btn active" data-mode="standard">标准4月跨期</button>
+                        <button type="button" class="seg-btn active" data-mode="standard" id="drawer-mode-standard-btn">标准4月跨期</button>
                         <button type="button" class="seg-btn" data-mode="full">全年活跃对比</button>
                     </div>
                 </div>
@@ -1073,6 +1490,13 @@
                     <button type="button" class="seg-btn active" data-pair="01-05">01 - 05</button>
                     <button type="button" class="seg-btn" data-pair="05-09">05 - 09</button>
                     <button type="button" class="seg-btn" data-pair="09-01">09 - 01</button>
+                    <div class="extra-pair-dropdown" id="extra-pair-dropdown">
+                        <button type="button" class="seg-btn extra-pair-trigger" id="extra-pair-trigger"
+                            aria-haspopup="listbox" aria-expanded="false" title="玻璃非主力月间价差组合 (3-5 / 5-7 / 7-9 / 9-11 / 11-1 / 1-3)">
+                            <span id="extra-pair-label">其他组合</span>
+                            <span class="dropdown-caret">▾</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="segmented-group" id="price-buttons" title="选择价差计算价格口径">
@@ -1083,8 +1507,8 @@
                 </div>
 
                 <div class="segmented-group" id="mode-buttons" title="选择跨期对齐口径">
-                    <button type="button" class="seg-btn active" data-mode="standard"
-                        title="按真实合约周期连续对齐，截止至近月交割月前最后一个交易日（01-05: 05中~12底、05-09: 09中~次年04底、09-01: 01中~08底）">标准4月</button>
+                    <button type="button" class="seg-btn active" data-mode="standard" id="desktop-mode-standard-btn"
+                        title="按真实合约周期连续对齐，严格截止至近月交割月前最后一个交易日">标准4月</button>
                     <button type="button" class="seg-btn" data-mode="full"
                         title="展示全年每日活跃合约之差，并在合约换月处自动断线防止假跳空">全年活跃</button>
                 </div>
@@ -1095,6 +1519,17 @@
             <button class="btn-theme-toggle" id="btn-theme" title="切换深浅主题">🌙</button>
         </div>
     </header>
+
+    <!-- 玻璃非主力合约价差下拉菜单（fixed 定位避免被导航栏横向滚动裁剪） -->
+    <div class="extra-pair-menu" id="extra-pair-menu" role="listbox" aria-label="玻璃非主力合约价差组合">
+        <div class="extra-pair-menu-header">玻璃非主力组合 (2月跨期)</div>
+        <button type="button" class="extra-pair-option" role="option" data-extra-pair="03-05"><span>03 - 05</span><span class="extra-pair-opt-tag">3-5</span></button>
+        <button type="button" class="extra-pair-option" role="option" data-extra-pair="05-07"><span>05 - 07</span><span class="extra-pair-opt-tag">5-7</span></button>
+        <button type="button" class="extra-pair-option" role="option" data-extra-pair="07-09"><span>07 - 09</span><span class="extra-pair-opt-tag">7-9</span></button>
+        <button type="button" class="extra-pair-option" role="option" data-extra-pair="09-11"><span>09 - 11</span><span class="extra-pair-opt-tag">9-11</span></button>
+        <button type="button" class="extra-pair-option" role="option" data-extra-pair="11-01"><span>11 - 01</span><span class="extra-pair-opt-tag">11-1</span></button>
+        <button type="button" class="extra-pair-option" role="option" data-extra-pair="01-03"><span>01 - 03</span><span class="extra-pair-opt-tag">1-3</span></button>
+    </div>
 
     <!-- 主展示区 -->
     <main class="main-container">
@@ -1165,9 +1600,12 @@
                 <div class="panel-title">
                     <span id="chart-panel-title">玻璃 (FG) 01 - 05 收盘价差季节性对比</span>
                 </div>
-                <div class="segmented-group" id="year-scope-buttons" title="切换趋势图默认展示年份">
-                    <button type="button" class="seg-btn active" data-year-scope="latest">仅当前年</button>
-                    <button type="button" class="seg-btn" data-year-scope="all">全部年份</button>
+                <div class="panel-header-actions">
+                    <span class="brush-hint-pill" id="chart-brush-hint" title="在仅当前年视图下，直接按住鼠标左键横向拖拽即可框选区间弹出双合约K线与量仓图">🔲 左键拖拽框选看双合约K线</span>
+                    <div class="segmented-group" id="year-scope-buttons" title="切换趋势图默认展示年份">
+                        <button type="button" class="seg-btn active" data-year-scope="latest">仅当前年</button>
+                        <button type="button" class="seg-btn" data-year-scope="all">全部年份</button>
+                    </div>
                 </div>
             </div>
             <div class="echarts-container">
@@ -1221,16 +1659,98 @@
     </main>
 
     <footer>
-        郑商所 (FG/SA) · 大商所 (JM/J) 01·05·09 合约季节性价差监控大屏 · 数据持久化于 SQLite (data/coking_coal.db) · 支持纯静态离线双击打开
+        郑商所 (FG/SA) · 大商所 (JM/J) 合约季节性价差监控大屏 · 数据持久化于 SQLite (data/coking_coal.db) · 支持纯静态离线双击打开
     </footer>
 
+    <!-- 框选区间双合约 K 线 + 成交量/持仓量对比弹窗 (上下堆叠联动) -->
+    <div class="kline-modal-overlay" id="kline-range-modal" role="dialog" aria-modal="true" aria-labelledby="kline-modal-title">
+        <div class="kline-modal-container">
+            <div class="kline-modal-header">
+                <div class="kline-modal-title-wrap">
+                    <div class="kline-modal-title-row">
+                        <span class="kline-modal-title" id="kline-modal-title">📊 双合约区间 K 线与量仓对比</span>
+                        <span class="kline-modal-badge" id="kline-modal-pair-badge">--</span>
+                        <span class="kline-modal-range-tag" id="kline-modal-range-tag">--</span>
+                    </div>
+                    <div class="kline-modal-roll-bar" id="kline-modal-roll-bar"></div>
+                </div>
+                <button type="button" class="kline-modal-close" id="kline-modal-close" title="关闭弹窗 (Esc)">✕</button>
+            </div>
+
+            <div class="kline-summary-strip">
+                <div class="kline-sum-card">
+                    <div class="kline-sum-label">
+                        <span id="kline-sum-spread-label">区间价差变动</span>
+                        <span id="kline-sum-spread-badge" class="badge-diff zero">--</span>
+                    </div>
+                    <div class="kline-sum-val" id="kline-sum-spread-val">--</div>
+                    <div class="kline-sum-sub" id="kline-sum-spread-sub">--</div>
+                </div>
+                <div class="kline-sum-card">
+                    <div class="kline-sum-label">
+                        <span id="kline-sum-lega-label">近月合约表现</span>
+                        <span id="kline-sum-lega-badge" class="badge-diff zero">--</span>
+                    </div>
+                    <div class="kline-sum-val" id="kline-sum-lega-val">--</div>
+                    <div class="kline-sum-sub" id="kline-sum-lega-sub">--</div>
+                </div>
+                <div class="kline-sum-card">
+                    <div class="kline-sum-label">
+                        <span id="kline-sum-legb-label">远月合约表现</span>
+                        <span id="kline-sum-legb-badge" class="badge-diff zero">--</span>
+                    </div>
+                    <div class="kline-sum-val" id="kline-sum-legb-val">--</div>
+                    <div class="kline-sum-sub" id="kline-sum-legb-sub">--</div>
+                </div>
+            </div>
+
+            <div class="kline-stack-body">
+                <div class="kline-leg-panel">
+                    <div class="kline-leg-header">
+                        <div class="kline-leg-title">
+                            <span class="kline-leg-pill near">近月腿</span>
+                            <span id="kline-lega-title">--</span>
+                        </div>
+                        <div class="kline-leg-stats" id="kline-lega-stats">--</div>
+                    </div>
+                    <div class="kline-chart-box" id="kline-chart-a"></div>
+                </div>
+
+                <div class="kline-leg-panel">
+                    <div class="kline-leg-header">
+                        <div class="kline-leg-title">
+                            <span class="kline-leg-pill far">远月腿</span>
+                            <span id="kline-legb-title">--</span>
+                        </div>
+                        <div class="kline-leg-stats" id="kline-legb-stats">--</div>
+                    </div>
+                    <div class="kline-chart-box" id="kline-chart-b"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="spread-toast" id="spread-toast"></div>
+
     <script>
-        // 全局配置
+        // 全局配置（主力4月跨期保持平铺；玻璃 FG 额外支持6组非主力2月跨期，收纳于下拉按钮）
         const BASE_PAIRS = {
-            "01-05": { a: "01", b: "05" },
-            "05-09": { a: "05", b: "09" },
-            "09-01": { a: "09", b: "01" }
+            "01-05": { a: "01", b: "05", span: 4, isMain: true,  label: "01 - 05" },
+            "05-09": { a: "05", b: "09", span: 4, isMain: true,  label: "05 - 09" },
+            "09-01": { a: "09", b: "01", span: 4, isMain: true,  label: "09 - 01" },
+            "03-05": { a: "03", b: "05", span: 2, isMain: false, label: "03 - 05" },
+            "05-07": { a: "05", b: "07", span: 2, isMain: false, label: "05 - 07" },
+            "07-09": { a: "07", b: "09", span: 2, isMain: false, label: "07 - 09" },
+            "09-11": { a: "09", b: "11", span: 2, isMain: false, label: "09 - 11" },
+            "11-01": { a: "11", b: "01", span: 2, isMain: false, label: "11 - 01" },
+            "01-03": { a: "01", b: "03", span: 2, isMain: false, label: "01 - 03" }
         };
+
+        function commoditySupportsExtraPairs(commCode) {
+            if (commCode === "FG") return true;
+            const comm = dataset && dataset.commodities ? dataset.commodities[commCode] : null;
+            return !!(comm && Array.isArray(comm.months) && comm.months.includes("03"));
+        }
 
         const PRICE_META = {
             cl: { label: "收盘价", short: "收盘" },
@@ -1270,6 +1790,15 @@
         let yearDisplayMode = "latest"; // "latest" | "all" | "custom"
         let currentChartYears = [];
         let currentComputedRows = [];
+        let currentChartRowsCache = [];
+        let currentChartLatestYear = null;
+
+        // 框选双合约 K 线弹窗状态
+        let klineChartA = null;
+        let klineChartB = null;
+        let activeModalRowsByPair = null;
+        let activeModalPairKey = "";
+        let spreadToastTimer = null;
 
         window.addEventListener("DOMContentLoaded", () => {
             initTheme();
@@ -1311,8 +1840,8 @@
         }
 
         function getActiveLegs() {
-            const base = BASE_PAIRS[currentBasePair];
-            return { legA: base.a, legB: base.b };
+            const base = BASE_PAIRS[currentBasePair] || BASE_PAIRS["01-05"];
+            return { legA: base.a, legB: base.b, expectedSpan: base.span || 4, isMain: base.isMain !== false };
         }
 
         function parseContractYM(contractStd) {
@@ -1363,7 +1892,7 @@
         }
 
         function buildSpreadRows(commData) {
-            const { legA, legB } = getActiveLegs();
+            const { legA, legB, expectedSpan } = getActiveLegs();
             const dates = commData.dates || [];
             const daily = commData.daily || {};
             const rows = [];
@@ -1388,11 +1917,11 @@
                 const tradeYM = year * 12 + month;
 
                 const monthSpan = (ymA !== null && ymB !== null) ? Math.abs(ymB - ymA) : null;
-                const isStandard4m = (ymA !== null && ymB !== null && (ymB - ymA) === 4);
+                const isStandardSpan = (ymA !== null && ymB !== null && (ymB - ymA) === expectedSpan);
                 const inDeliveryMonth = (ymA !== null && tradeYM >= ymA);
 
-                // 标准4月模式：仅保留间隔4个月的真实近远合约对，且严格截止到近月交割月前的最后一个交易日
-                if (currentMode === "standard" && (!isStandard4m || inDeliveryMonth)) {
+                // 标准跨期模式：仅保留间隔 expectedSpan(4月或2月) 的真实近远合约对，且严格截止到近月交割月前的最后一个交易日
+                if (currentMode === "standard" && (!isStandardSpan || inDeliveryMonth)) {
                     continue;
                 }
 
@@ -1416,7 +1945,7 @@
                 const mmdd = dateStr.slice(5, 10);
                 const nearYear = ymA !== null ? Math.floor((ymA - 1) / 12) : year;
                 const seriesYear = (currentMode === "standard") ? nearYear : year;
-                // 参考闰年 2024；标准4月按 (交易年 - 近月交割年) 偏移，保证 05-09 跨年连续且兼容 02-29
+                // 参考闰年 2024；标准跨期按 (交易年 - 近月交割年) 偏移，保证跨年合约连续且兼容 02-29
                 const mappedYear = (currentMode === "standard") ? (2024 + (year - nearYear)) : 2024;
                 const displayTs = new Date(mappedYear, month - 1, day).getTime();
 
@@ -1431,7 +1960,8 @@
                     contractB: barB.c,
                     pairKey: pairKey,
                     monthSpan: monthSpan,
-                    isStandard4m: isStandard4m,
+                    expectedSpan: expectedSpan,
+                    isStandardSpan: isStandardSpan,
                     inDeliveryMonth: inDeliveryMonth,
                     priceA: barA[currentPriceField],
                     priceB: barB[currentPriceField],
@@ -1484,6 +2014,12 @@
         function selectCommodity(code) {
             if (code === currentCommodity) return;
             currentCommodity = code;
+            closeExtraPairMenu();
+            // 切换到不支持非主力月间价差的品种时，自动回落到主力 01-05
+            const activeMeta = BASE_PAIRS[currentBasePair];
+            if (activeMeta && !activeMeta.isMain && !commoditySupportsExtraPairs(currentCommodity)) {
+                currentBasePair = "01-05";
+            }
             tableYearFilter = "ALL";
             showAllRows = false;
             renderCommodityPills();
@@ -1508,14 +2044,66 @@
             sel.value = tableYearFilter;
         }
 
+        function closeExtraPairMenu() {
+            const menu = document.getElementById("extra-pair-menu");
+            const trigger = document.getElementById("extra-pair-trigger");
+            if (menu) menu.classList.remove("open");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+        }
+
+        function openExtraPairMenu() {
+            const menu = document.getElementById("extra-pair-menu");
+            const trigger = document.getElementById("extra-pair-trigger");
+            if (!menu || !trigger) return;
+            const rect = trigger.getBoundingClientRect();
+            menu.classList.add("open");
+            const menuW = menu.offsetWidth || 168;
+            const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuW - 12));
+            menu.style.top = (rect.bottom + 6) + "px";
+            menu.style.left = left + "px";
+            trigger.setAttribute("aria-expanded", "true");
+        }
+
         function updateControlLabels() {
+            const supportsExtra = commoditySupportsExtraPairs(currentCommodity);
+            const activeMeta = BASE_PAIRS[currentBasePair] || BASE_PAIRS["01-05"];
+            const isExtraActive = !activeMeta.isMain;
+
+            // 主力平铺按钮高亮状态
             document.querySelectorAll(".seg-btn[data-pair]").forEach(btn => {
                 btn.classList.toggle("active", btn.dataset.pair === currentBasePair);
             });
 
+            // 玻璃专属「其他组合」下拉按钮显隐与高亮同步
+            const extraWrap = document.getElementById("extra-pair-dropdown");
+            const extraTrigger = document.getElementById("extra-pair-trigger");
+            const extraLabel = document.getElementById("extra-pair-label");
+            if (extraWrap) extraWrap.style.display = supportsExtra ? "inline-flex" : "none";
+            if (extraTrigger) extraTrigger.classList.toggle("active", supportsExtra && isExtraActive);
+            if (extraLabel) extraLabel.textContent = (supportsExtra && isExtraActive) ? activeMeta.label : "其他组合";
+
+            document.querySelectorAll(".extra-pair-option[data-extra-pair]").forEach(opt => {
+                const isSel = opt.dataset.extraPair === currentBasePair;
+                opt.classList.toggle("active", isSel);
+                opt.setAttribute("aria-selected", isSel ? "true" : "false");
+            });
+
+            // 移动端抽屉同步
+            const drawerExtraRow = document.getElementById("drawer-extra-pair-row");
+            const drawerExtraSel = document.getElementById("drawer-extra-pair-select");
+            if (drawerExtraRow) drawerExtraRow.style.display = supportsExtra ? "flex" : "none";
+            if (drawerExtraSel) drawerExtraSel.value = (supportsExtra && isExtraActive) ? currentBasePair : "";
+
+            // 价格口径与跨期口径按钮同步（标准4月 / 标准2月动态切换）
             document.querySelectorAll(".seg-btn[data-price]").forEach(btn => {
                 btn.classList.toggle("active", btn.dataset.price === currentPriceField);
             });
+
+            const spanMonths = activeMeta.span || 4;
+            const desktopStdBtn = document.getElementById("desktop-mode-standard-btn");
+            const drawerStdBtn = document.getElementById("drawer-mode-standard-btn");
+            if (desktopStdBtn) desktopStdBtn.textContent = `标准${spanMonths}月`;
+            if (drawerStdBtn) drawerStdBtn.textContent = `标准${spanMonths}月跨期`;
 
             document.querySelectorAll(".seg-btn[data-mode]").forEach(btn => {
                 btn.classList.toggle("active", btn.dataset.mode === currentMode);
@@ -1559,7 +2147,8 @@
                     if (ts < minTs) minTs = ts;
                     if (ts > maxTs) maxTs = ts;
                 }
-                if (currentBasePair === "01-05") {
+                const { legA } = getActiveLegs();
+                if (legA === "01") {
                     const yearEndTs = new Date(2023, 11, 31).getTime();
                     if (yearEndTs > maxTs) maxTs = yearEndTs;
                 }
@@ -1736,10 +2325,96 @@
             }
         }
 
+        function showSpreadToast(msg) {
+            const el = document.getElementById("spread-toast");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add("show");
+            if (spreadToastTimer) clearTimeout(spreadToastTimer);
+            spreadToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+        }
+
+        function syncBrushCursorState() {
+            const brushEnabled = (yearDisplayMode === "latest");
+            const hintEl = document.getElementById("chart-brush-hint");
+            if (hintEl) {
+                hintEl.style.display = brushEnabled ? "inline-flex" : "none";
+            }
+            if (!chartInstance) return;
+            chartInstance.setOption({
+                dataZoom: [
+                    {
+                        id: "dz-inside",
+                        type: "inside",
+                        xAxisIndex: 0,
+                        filterMode: "none",
+                        moveOnMouseMove: !brushEnabled
+                    }
+                ]
+            });
+            if (brushEnabled) {
+                chartInstance.dispatchAction({
+                    type: "takeGlobalCursor",
+                    key: "brush",
+                    brushOption: {
+                        brushType: "lineX",
+                        brushMode: "single"
+                    }
+                });
+            } else {
+                chartInstance.dispatchAction({
+                    type: "takeGlobalCursor",
+                    key: "brush",
+                    brushOption: {
+                        brushType: false
+                    }
+                });
+                chartInstance.dispatchAction({ type: "brush", areas: [] });
+            }
+        }
+
+        function handleChartBrushEnd(params) {
+            if (yearDisplayMode !== "latest") return;
+            if (!params || !params.areas || !params.areas.length) return;
+            const range = params.areas[0].coordRange;
+            if (!Array.isArray(range) || range.length < 2) return;
+
+            const tsStart = Math.min(range[0], range[1]);
+            const tsEnd = Math.max(range[0], range[1]);
+
+            // 松手后自动清除主图框选阴影，方便下次直接继续框选
+            setTimeout(() => {
+                if (chartInstance) {
+                    chartInstance.dispatchAction({ type: "brush", areas: [] });
+                }
+            }, 60);
+
+            // 忽略误触单点点击（跨度不足半天）
+            if (tsEnd - tsStart < 43200000) return;
+
+            const latestY = currentChartLatestYear;
+            const matched = currentChartRowsCache.filter(r =>
+                r.seriesYear === latestY &&
+                r.displayTs >= tsStart &&
+                r.displayTs <= tsEnd
+            );
+
+            if (matched.length < 2) {
+                showSpreadToast("请横向拖拽框选至少 2 个有效交易日，以查看双合约 K 线对比");
+                return;
+            }
+
+            openKlineRangeModal(matched);
+        }
+
         function updateYearScopeButtons() {
             document.querySelectorAll(".seg-btn[data-year-scope]").forEach(btn => {
                 btn.classList.toggle("active", btn.dataset.yearScope === yearDisplayMode);
             });
+            const hintEl = document.getElementById("chart-brush-hint");
+            if (hintEl) {
+                hintEl.style.display = (yearDisplayMode === "latest") ? "inline-flex" : "none";
+            }
         }
 
         function syncSelectedYearsForChart(yearsAsc) {
@@ -1793,10 +2468,14 @@
                         );
                         yearDisplayMode = allOn ? "all" : (onlyLatest ? "latest" : "custom");
                         updateYearScopeButtons();
+                        syncBrushCursorState();
                     }
                 });
+                chartInstance.on("brushEnd", handleChartBrushEnd);
                 window.addEventListener("resize", () => {
                     if (chartInstance) chartInstance.resize();
+                    if (klineChartA) klineChartA.resize();
+                    if (klineChartB) klineChartB.resize();
                 });
             }
 
@@ -1811,10 +2490,12 @@
             // 趋势图截止日期统一计算到当前日期前的最后一个交易日
             const { minTs, maxTs, chartRows } = precomputedWin || getChartWindow(rows, comm);
 
-            // 按图例年份分组（标准4月按近月交割年份，全年活跃按自然年），最新年份分配最醒目红色
+            // 按图例年份分组（标准4月/2月按近月交割年份，全年活跃按自然年），最新年份分配最醒目红色
             const yearsAsc = Array.from(new Set(chartRows.map(r => r.seriesYear))).sort((a, b) => a - b);
             const yearsDesc = yearsAsc.slice().reverse();
             const legendSelected = syncSelectedYearsForChart(yearsAsc);
+            currentChartRowsCache = chartRows.slice();
+            currentChartLatestYear = yearsAsc.length ? yearsAsc[yearsAsc.length - 1] : null;
 
             const yearColorMap = {};
             yearsDesc.forEach((y, idx) => {
@@ -2016,7 +2697,7 @@
                             const valColor = r.spread > 0 ? (isLight ? "#DC2626" : "#F87171") : (r.spread < 0 ? (isLight ? "#059669" : "#34D399") : textMain);
                             const approxTag = found.exact ? "" : ` <span style="font-size:10px;opacity:0.75;">(近邻 ${r.mmdd})</span>`;
                             const spanBadge = currentMode === "full"
-                                ? ` <span style="font-size:10px;padding:0 4px;border-radius:3px;background:${r.isStandard4m ? 'rgba(59,130,246,0.18)' : 'rgba(245,158,11,0.18)'};color:${r.isStandard4m ? '#60A5FA' : '#FBBF24'};">${r.monthSpan}月</span>`
+                                ? ` <span style="font-size:10px;padding:0 4px;border-radius:3px;background:${r.isStandardSpan ? 'rgba(59,130,246,0.18)' : 'rgba(245,158,11,0.18)'};color:${r.isStandardSpan ? '#60A5FA' : '#FBBF24'};">${r.monthSpan}月</span>`
                                 : "";
 
                             lines.push(
@@ -2069,13 +2750,30 @@
                         lineStyle: { color: splitLineColor }
                     }
                 },
+                brush: {
+                    toolbox: [],
+                    xAxisIndex: 0,
+                    brushType: "lineX",
+                    brushMode: "single",
+                    throttleType: "debounce",
+                    throttleDelay: 80,
+                    removeOnClick: true,
+                    brushStyle: {
+                        borderWidth: 1,
+                        color: isLight ? "rgba(37, 99, 235, 0.14)" : "rgba(59, 130, 246, 0.22)",
+                        borderColor: isLight ? "rgba(37, 99, 235, 0.78)" : "rgba(96, 165, 250, 0.88)"
+                    }
+                },
                 dataZoom: [
                     {
+                        id: "dz-inside",
                         type: "inside",
                         xAxisIndex: 0,
-                        filterMode: "none"
+                        filterMode: "none",
+                        moveOnMouseMove: yearDisplayMode !== "latest"
                     },
                     {
+                        id: "dz-slider",
                         type: "slider",
                         xAxisIndex: 0,
                         height: 22,
@@ -2093,6 +2791,459 @@
             };
 
             chartInstance.setOption(option, true);
+            syncBrushCursorState();
+        }
+
+        // ====== 框选区间双合约 K 线 + 成交量 + 持仓量对比弹窗逻辑 ======
+        function formatWanInt(val) {
+            if (val === null || val === undefined || !Number.isFinite(val)) return "--";
+            const abs = Math.abs(val);
+            if (abs >= 10000) return (val / 10000).toFixed(1) + "万";
+            return Math.round(val).toLocaleString("zh-CN");
+        }
+
+        function formatSignedInt(val) {
+            if (val === null || val === undefined || !Number.isFinite(val)) return "--";
+            const n = Math.round(val);
+            if (n > 0) return "+" + n.toLocaleString("zh-CN");
+            if (n < 0) return n.toLocaleString("zh-CN");
+            return "0";
+        }
+
+        function buildLegSeriesData(rows, comm, legMonth) {
+            const daily = (comm && comm.daily) ? comm.daily : {};
+            const dates = [];
+            const candles = [];
+            const volumes = [];
+            const ois = [];
+            const rawBars = [];
+
+            let firstClose = null, lastClose = null;
+            let firstOi = null, lastOi = null;
+            let periodHigh = -Infinity, periodLow = Infinity;
+            let totalVol = 0;
+
+            for (let i = 0; i < rows.length; i++) {
+                const r = rows[i];
+                const bar = daily[r.date] ? daily[r.date][legMonth] : null;
+                dates.push(r.date);
+
+                const cl = (bar && Number.isFinite(bar.cl)) ? bar.cl : null;
+                const op = (bar && Number.isFinite(bar.o)) ? bar.o : cl;
+                const hi = (bar && Number.isFinite(bar.h)) ? bar.h : (op !== null && cl !== null ? Math.max(op, cl) : cl);
+                const lo = (bar && Number.isFinite(bar.l)) ? bar.l : (op !== null && cl !== null ? Math.min(op, cl) : cl);
+                const vol = (bar && Number.isFinite(bar.v)) ? bar.v : 0;
+                const oi = (bar && Number.isFinite(bar.oi)) ? bar.oi : 0;
+                const prevClose = (i > 0 && rawBars[i - 1] && rawBars[i - 1].cl !== null)
+                    ? rawBars[i - 1].cl
+                    : (bar && Number.isFinite(bar.ps) ? bar.ps : op);
+                const prevOi = (i > 0 && rawBars[i - 1]) ? rawBars[i - 1].oi : null;
+
+                if (cl !== null && op !== null && hi !== null && lo !== null) {
+                    // ECharts candlestick 严格顺序: [open, close, lowest, highest]
+                    candles.push([op, cl, lo, hi]);
+                    if (firstClose === null) firstClose = cl;
+                    lastClose = cl;
+                    if (hi > periodHigh) periodHigh = hi;
+                    if (lo < periodLow) periodLow = lo;
+                } else {
+                    candles.push(["-", "-", "-", "-"]);
+                }
+
+                const isUp = (cl !== null && op !== null) ? (cl >= op) : true;
+                volumes.push({
+                    value: vol,
+                    itemStyle: {
+                        color: isUp ? "rgba(239, 68, 68, 0.72)" : "rgba(16, 185, 129, 0.72)",
+                        borderRadius: [2, 2, 0, 0]
+                    }
+                });
+                ois.push(oi);
+                totalVol += vol;
+                if (firstOi === null && oi > 0) firstOi = oi;
+                if (oi > 0) lastOi = oi;
+
+                rawBars.push({
+                    date: r.date,
+                    code: bar ? bar.c : "",
+                    o: op, h: hi, l: lo, cl: cl,
+                    v: vol, oi: oi,
+                    oiDiff: (prevOi !== null) ? (oi - prevOi) : null,
+                    chg: (cl !== null && prevClose !== null) ? Math.round((cl - prevClose) * 100) / 100 : null,
+                    chgPct: (cl !== null && prevClose !== null && prevClose !== 0)
+                        ? Math.round(((cl - prevClose) / prevClose) * 10000) / 100
+                        : null,
+                    spread: r.spread,
+                    pairKey: r.pairKey
+                });
+            }
+
+            const absChg = (firstClose !== null && lastClose !== null)
+                ? Math.round((lastClose - firstClose) * 100) / 100
+                : null;
+            const pctChg = (absChg !== null && firstClose !== 0)
+                ? Math.round((absChg / firstClose) * 10000) / 100
+                : null;
+            const oiDelta = (firstOi !== null && lastOi !== null) ? (lastOi - firstOi) : null;
+
+            return {
+                dates, candles, volumes, ois, rawBars,
+                stats: {
+                    firstClose, lastClose, absChg, pctChg,
+                    periodHigh: Number.isFinite(periodHigh) ? periodHigh : null,
+                    periodLow: Number.isFinite(periodLow) ? periodLow : null,
+                    totalVol, firstOi, lastOi, oiDelta
+                }
+            };
+        }
+
+        function buildSingleContractKlineOption(contractCode, legData, isLight) {
+            const textMain = isLight ? "#111827" : "#F9FAFB";
+            const textMuted = isLight ? "#4B5563" : "#9CA3AF";
+            const splitLineColor = isLight ? "rgba(229, 231, 235, 0.9)" : "rgba(55, 65, 81, 0.5)";
+            const axisLineColor = isLight ? "#D1D5DB" : "#4B5563";
+            const tooltipBg = isLight ? "rgba(255, 255, 255, 0.97)" : "rgba(15, 23, 42, 0.96)";
+            const tooltipBorder = isLight ? "#CBD5E1" : "#334155";
+            const oiColor = isLight ? "#D97706" : "#F59E0B";
+            const upColor = isLight ? "#DC2626" : "#EF4444";
+            const downColor = isLight ? "#059669" : "#10B981";
+            const priceLabel = PRICE_META[currentPriceField].label;
+
+            const shortDates = legData.dates.map(d => d.slice(5)); // MM-DD
+
+            return {
+                backgroundColor: "transparent",
+                animationDuration: 280,
+                axisPointer: {
+                    link: [{ xAxisIndex: "all" }],
+                    label: {
+                        backgroundColor: isLight ? "#334155" : "#1E293B",
+                        color: "#F9FAFB",
+                        fontSize: 11
+                    }
+                },
+                tooltip: {
+                    trigger: "axis",
+                    axisPointer: {
+                        type: "cross",
+                        lineStyle: { color: textMuted, type: "dashed", width: 1 },
+                        crossStyle: { color: textMuted, type: "dashed", width: 1 }
+                    },
+                    backgroundColor: tooltipBg,
+                    borderColor: tooltipBorder,
+                    borderWidth: 1,
+                    padding: [8, 12],
+                    textStyle: { color: textMain, fontSize: 11.5 },
+                    formatter: (params) => {
+                        if (!params || !params.length) return "";
+                        const idx = params[0].dataIndex;
+                        const b = legData.rawBars[idx];
+                        if (!b) return "";
+                        const chgCol = (b.chg !== null && b.chg > 0) ? upColor : ((b.chg !== null && b.chg < 0) ? downColor : textMuted);
+                        const chgText = (b.chg !== null)
+                            ? `${formatSigned(b.chg)} (${b.chgPct >= 0 ? "+" : ""}${b.chgPct.toFixed(2)}%)`
+                            : "--";
+                        const oiDiffTxt = (b.oiDiff !== null) ? ` (${formatSignedInt(b.oiDiff)})` : "";
+                        const spCol = b.spread > 0 ? upColor : (b.spread < 0 ? downColor : textMain);
+
+                        return `
+                            <div style="font-weight:700;font-size:12.5px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid ${tooltipBorder};display:flex;justify-content:space-between;gap:14px;">
+                                <span>${contractCode} · ${b.date}</span>
+                                <span style="color:${chgCol};font-variant-numeric:tabular-nums;">${chgText}</span>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;font-variant-numeric:tabular-nums;">
+                                <span>开盘: <b>${formatPrice(b.o)}</b></span>
+                                <span>收盘: <b style="color:${chgCol};">${formatPrice(b.cl)}</b></span>
+                                <span>最高: <b style="color:${upColor};">${formatPrice(b.h)}</b></span>
+                                <span>最低: <b style="color:${downColor};">${formatPrice(b.l)}</b></span>
+                            </div>
+                            <div style="margin-top:5px;padding-top:4px;border-top:1px dashed ${tooltipBorder};display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums;">
+                                <span>成交量: <b>${b.v.toLocaleString("zh-CN")}</b> 手</span>
+                                <span style="color:${oiColor};">持仓: <b>${b.oi.toLocaleString("zh-CN")}</b>${oiDiffTxt}</span>
+                            </div>
+                            <div style="margin-top:4px;font-size:11px;color:${textMuted};display:flex;justify-content:space-between;gap:12px;">
+                                <span>当日 ${b.pairKey} (${priceLabel}差):</span>
+                                <b style="color:${spCol};">${formatSigned(b.spread)}</b>
+                            </div>
+                        `;
+                    }
+                },
+                legend: {
+                    top: 0,
+                    right: 68,
+                    itemWidth: 12,
+                    itemHeight: 8,
+                    itemGap: 14,
+                    textStyle: { color: textMuted, fontSize: 11, fontWeight: 600 },
+                    data: ["日K线", "成交量", "持仓量"]
+                },
+                grid: [
+                    { left: 62, right: 68, top: 24, height: "54%" },
+                    { left: 62, right: 68, top: "70%", height: "22%" }
+                ],
+                xAxis: [
+                    {
+                        type: "category",
+                        gridIndex: 0,
+                        data: shortDates,
+                        boundaryGap: true,
+                        axisLine: { lineStyle: { color: axisLineColor } },
+                        axisTick: { show: false },
+                        axisLabel: { show: false },
+                        splitLine: { show: false }
+                    },
+                    {
+                        type: "category",
+                        gridIndex: 1,
+                        data: shortDates,
+                        boundaryGap: true,
+                        axisLine: { lineStyle: { color: axisLineColor } },
+                        axisTick: { alignWithLabel: true, lineStyle: { color: axisLineColor } },
+                        axisLabel: { color: textMuted, fontSize: 10.5, hideOverlap: true },
+                        splitLine: { show: false }
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: "value",
+                        gridIndex: 0,
+                        scale: true,
+                        axisLine: { show: false },
+                        axisLabel: { color: textMuted, fontSize: 10.5 },
+                        splitLine: { lineStyle: { color: splitLineColor, type: "dashed" } }
+                    },
+                    {
+                        type: "value",
+                        gridIndex: 1,
+                        name: "成交",
+                        nameTextStyle: { color: textMuted, fontSize: 10, padding: [0, 0, 0, 4] },
+                        splitNumber: 2,
+                        axisLine: { show: false },
+                        axisLabel: { color: textMuted, fontSize: 10, formatter: (v) => formatWanInt(v) },
+                        splitLine: { lineStyle: { color: splitLineColor, type: "dotted" } }
+                    },
+                    {
+                        type: "value",
+                        gridIndex: 1,
+                        position: "right",
+                        scale: true,
+                        name: "持仓",
+                        nameTextStyle: { color: oiColor, fontSize: 10, padding: [0, 4, 0, 0] },
+                        splitNumber: 2,
+                        axisLine: { show: false },
+                        axisLabel: { color: oiColor, fontSize: 10, formatter: (v) => formatWanInt(v) },
+                        splitLine: { show: false }
+                    }
+                ],
+                dataZoom: [
+                    {
+                        type: "inside",
+                        xAxisIndex: [0, 1],
+                        filterMode: "filter"
+                    }
+                ],
+                series: [
+                    {
+                        name: "日K线",
+                        type: "candlestick",
+                        xAxisIndex: 0,
+                        yAxisIndex: 0,
+                        data: legData.candles,
+                        itemStyle: {
+                            color: upColor,
+                            color0: downColor,
+                            borderColor: upColor,
+                            borderColor0: downColor
+                        }
+                    },
+                    {
+                        name: "成交量",
+                        type: "bar",
+                        xAxisIndex: 1,
+                        yAxisIndex: 1,
+                        barMaxWidth: 16,
+                        data: legData.volumes
+                    },
+                    {
+                        name: "持仓量",
+                        type: "line",
+                        xAxisIndex: 1,
+                        yAxisIndex: 2,
+                        data: legData.ois,
+                        showSymbol: false,
+                        smooth: 0.15,
+                        lineStyle: { color: oiColor, width: 1.6 },
+                        itemStyle: { color: oiColor }
+                    }
+                ]
+            };
+        }
+
+        function renderKlineModalForPair(pairKey) {
+            if (!activeModalRowsByPair || !activeModalRowsByPair[pairKey]) return;
+            activeModalPairKey = pairKey;
+
+            const rows = activeModalRowsByPair[pairKey];
+            const comm = dataset && dataset.commodities ? dataset.commodities[currentCommodity] : null;
+            if (!comm || !rows.length) return;
+
+            const { legA, legB } = getActiveLegs();
+            const contractA = rows[0].contractA;
+            const contractB = rows[0].contractB;
+            const startDate = rows[0].date;
+            const endDate = rows[rows.length - 1].date;
+            const priceLabel = PRICE_META[currentPriceField].label;
+
+            // 更新标题与换月切换条高亮
+            document.getElementById("kline-modal-title").textContent = `📊 ${comm.name} (${comm.code}) 区间双合约 K 线与量仓对比`;
+            document.getElementById("kline-modal-pair-badge").textContent = `${contractA} vs ${contractB}`;
+            document.getElementById("kline-modal-range-tag").textContent = `${startDate} ~ ${endDate} · 共 ${rows.length} 个交易日`;
+            document.querySelectorAll("#kline-modal-roll-bar .kline-roll-pill").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.rollPair === pairKey);
+            });
+
+            // 构建两条腿的 K 线 / 成交量 / 持仓量数据
+            const legAData = buildLegSeriesData(rows, comm, legA);
+            const legBData = buildLegSeriesData(rows, comm, legB);
+
+            // 更新顶部三张区间摘要卡
+            const firstSp = rows[0].spread;
+            const lastSp = rows[rows.length - 1].spread;
+            const spDelta = Math.round((lastSp - firstSp) * 100) / 100;
+            let spMax = rows[0].spread, spMin = rows[0].spread;
+            rows.forEach(r => {
+                if (r.spread > spMax) spMax = r.spread;
+                if (r.spread < spMin) spMin = r.spread;
+            });
+
+            document.getElementById("kline-sum-spread-label").textContent = `区间${priceLabel}差 (${pairKey})`;
+            const spBadge = document.getElementById("kline-sum-spread-badge");
+            spBadge.textContent = `变动 ${formatSigned(spDelta)}`;
+            spBadge.className = "badge-diff " + (spDelta > 0 ? "up" : (spDelta < 0 ? "down" : "zero"));
+            document.getElementById("kline-sum-spread-val").textContent = `${formatSigned(firstSp)} → ${formatSigned(lastSp)}`;
+            document.getElementById("kline-sum-spread-sub").textContent = `区间最低 ${formatSigned(spMin)} · 最高 ${formatSigned(spMax)}`;
+
+            const fillLegCard = (prefix, contractCode, s) => {
+                document.getElementById(`kline-sum-${prefix}-label`).textContent = `${contractCode} 区间表现`;
+                const badge = document.getElementById(`kline-sum-${prefix}-badge`);
+                if (s.absChg !== null) {
+                    const pctTxt = s.pctChg !== null ? ` (${s.pctChg >= 0 ? "+" : ""}${s.pctChg.toFixed(2)}%)` : "";
+                    badge.textContent = `${formatSigned(s.absChg)}${pctTxt}`;
+                    badge.className = "badge-diff " + (s.absChg > 0 ? "up" : (s.absChg < 0 ? "down" : "zero"));
+                } else {
+                    badge.textContent = "--";
+                    badge.className = "badge-diff zero";
+                }
+                document.getElementById(`kline-sum-${prefix}-val`).textContent = `${formatPrice(s.firstClose)} → ${formatPrice(s.lastClose)}`;
+                document.getElementById(`kline-sum-${prefix}-sub`).textContent =
+                    `持仓 ${formatWanInt(s.lastOi)} (${formatSignedInt(s.oiDelta)}) · 累计成交 ${formatWanInt(s.totalVol)}`;
+            };
+
+            fillLegCard("lega", contractA, legAData.stats);
+            fillLegCard("legb", contractB, legBData.stats);
+
+            // 更新上下两个 K 线面板标题栏
+            document.getElementById("kline-lega-title").textContent = `${contractA} · 日K线 / 成交量 / 持仓量`;
+            document.getElementById("kline-lega-stats").innerHTML =
+                `<span>区间高低: <b>${formatPrice(legAData.stats.periodLow)} ~ ${formatPrice(legAData.stats.periodHigh)}</b></span>` +
+                `<span>期末持仓: <b>${legAData.stats.lastOi !== null ? legAData.stats.lastOi.toLocaleString("zh-CN") : "--"}</b> 手</span>`;
+
+            document.getElementById("kline-legb-title").textContent = `${contractB} · 日K线 / 成交量 / 持仓量`;
+            document.getElementById("kline-legb-stats").innerHTML =
+                `<span>区间高低: <b>${formatPrice(legBData.stats.periodLow)} ~ ${formatPrice(legBData.stats.periodHigh)}</b></span>` +
+                `<span>期末持仓: <b>${legBData.stats.lastOi !== null ? legBData.stats.lastOi.toLocaleString("zh-CN") : "--"}</b> 手</span>`;
+
+            // 渲染上下堆叠 ECharts 并建立十字光标 + 缩放同步联动
+            if (typeof echarts === "undefined") return;
+            const domA = document.getElementById("kline-chart-a");
+            const domB = document.getElementById("kline-chart-b");
+            if (!domA || !domB) return;
+
+            echarts.disconnect("klineCompareGroup");
+            if (klineChartA) { klineChartA.dispose(); klineChartA = null; }
+            if (klineChartB) { klineChartB.dispose(); klineChartB = null; }
+
+            klineChartA = echarts.init(domA);
+            klineChartB = echarts.init(domB);
+
+            const isLight = document.body.classList.contains("theme-light");
+            klineChartA.setOption(buildSingleContractKlineOption(contractA, legAData, isLight), true);
+            klineChartB.setOption(buildSingleContractKlineOption(contractB, legBData, isLight), true);
+
+            klineChartA.group = "klineCompareGroup";
+            klineChartB.group = "klineCompareGroup";
+            echarts.connect("klineCompareGroup");
+
+            requestAnimationFrame(() => {
+                if (klineChartA) klineChartA.resize();
+                if (klineChartB) klineChartB.resize();
+            });
+        }
+
+        function openKlineRangeModal(brushedRows) {
+            if (!brushedRows || !brushedRows.length) return;
+            const sorted = brushedRows.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+            // 按具体合约对分组（防止全年活跃模式下跨换月拼接不同合约导致 K 线失真）
+            const grouped = {};
+            sorted.forEach(r => {
+                if (!grouped[r.pairKey]) grouped[r.pairKey] = [];
+                grouped[r.pairKey].push(r);
+            });
+            const pairKeys = Object.keys(grouped);
+            // 默认聚焦区间内交易日最多的主合约对（同天数取最新）
+            pairKeys.sort((a, b) => {
+                const diff = grouped[b].length - grouped[a].length;
+                if (diff !== 0) return diff;
+                return grouped[b][grouped[b].length - 1].date.localeCompare(grouped[a][grouped[a].length - 1].date);
+            });
+
+            activeModalRowsByPair = grouped;
+            const primaryPair = pairKeys[0];
+
+            const rollBar = document.getElementById("kline-modal-roll-bar");
+            if (rollBar) {
+                if (pairKeys.length > 1) {
+                    rollBar.style.display = "flex";
+                    rollBar.innerHTML = `<span>⚠️ 框选跨过合约换月，为防 K 线拼接失真已拆分，可切换：</span>` +
+                        pairKeys.map(pk =>
+                            `<button type="button" class="kline-roll-pill${pk === primaryPair ? " active" : ""}" data-roll-pair="${pk}">${pk} (${grouped[pk].length}日)</button>`
+                        ).join("");
+                    rollBar.querySelectorAll(".kline-roll-pill").forEach(btn => {
+                        btn.addEventListener("click", () => {
+                            renderKlineModalForPair(btn.dataset.rollPair);
+                        });
+                    });
+                } else {
+                    rollBar.style.display = "none";
+                    rollBar.innerHTML = "";
+                }
+            }
+
+            const modal = document.getElementById("kline-range-modal");
+            modal.style.display = "flex";
+            document.body.style.overflow = "hidden";
+            requestAnimationFrame(() => {
+                modal.classList.add("show");
+                renderKlineModalForPair(primaryPair);
+            });
+        }
+
+        function closeKlineRangeModal() {
+            const modal = document.getElementById("kline-range-modal");
+            if (!modal || modal.style.display === "none") return;
+            modal.classList.remove("show");
+            document.body.style.overflow = "";
+            setTimeout(() => {
+                modal.style.display = "none";
+                if (typeof echarts !== "undefined") {
+                    echarts.disconnect("klineCompareGroup");
+                }
+                if (klineChartA) { klineChartA.dispose(); klineChartA = null; }
+                if (klineChartB) { klineChartB.dispose(); klineChartB = null; }
+                activeModalRowsByPair = null;
+                activeModalPairKey = "";
+            }, 180);
         }
 
         function renderTable() {
@@ -2142,8 +3293,8 @@
 
             const html = displayRows.map(r => {
                 const clsFor = (v) => (v === null || v === undefined ? "val-zero" : (v > 0 ? "val-up" : (v < 0 ? "val-down" : "val-zero")));
-                const spanTag = r.isStandard4m
-                    ? `<span class="span-tag m4">4月</span>`
+                const spanTag = r.isStandardSpan
+                    ? `<span class="span-tag m4">${r.expectedSpan}月</span>`
                     : `<span class="span-tag m8">${r.monthSpan || "?"}月</span>`;
 
                 return `<tr>
@@ -2174,14 +3325,62 @@
         }
 
         function initEventHandlers() {
-            // 合约对选择（桌面导航栏 + 移动端抽屉同步）
+            // 主力合约对选择（桌面导航栏 + 移动端抽屉同步，平铺按钮）
             document.querySelectorAll(".seg-btn[data-pair]").forEach(btn => {
                 btn.addEventListener("click", () => {
+                    closeExtraPairMenu();
                     currentBasePair = btn.dataset.pair;
                     showAllRows = false;
                     renderDashboard();
                 });
             });
+
+            // 玻璃非主力合约对「其他组合」下拉按钮交互
+            const extraTrigger = document.getElementById("extra-pair-trigger");
+            const extraMenu = document.getElementById("extra-pair-menu");
+            if (extraTrigger && extraMenu) {
+                extraTrigger.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (extraMenu.classList.contains("open")) {
+                        closeExtraPairMenu();
+                    } else {
+                        openExtraPairMenu();
+                    }
+                });
+
+                extraMenu.querySelectorAll(".extra-pair-option[data-extra-pair]").forEach(opt => {
+                    opt.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        currentBasePair = opt.dataset.extraPair;
+                        showAllRows = false;
+                        closeExtraPairMenu();
+                        renderDashboard();
+                    });
+                });
+
+                document.addEventListener("click", (e) => {
+                    if (!extraMenu.contains(e.target) && !extraTrigger.contains(e.target)) {
+                        closeExtraPairMenu();
+                    }
+                });
+
+                window.addEventListener("resize", closeExtraPairMenu);
+                const navLeft = document.querySelector(".nav-left-group");
+                if (navLeft) navLeft.addEventListener("scroll", closeExtraPairMenu, { passive: true });
+            }
+
+            // 移动端抽屉：玻璃非主力组合下拉选择
+            const drawerExtraSel = document.getElementById("drawer-extra-pair-select");
+            if (drawerExtraSel) {
+                drawerExtraSel.addEventListener("change", (e) => {
+                    if (e.target.value && BASE_PAIRS[e.target.value]) {
+                        currentBasePair = e.target.value;
+                        showAllRows = false;
+                        renderDashboard();
+                        closeDrawer();
+                    }
+                });
+            }
 
             // 价格口径切换 (开盘/收盘/最高/最低)
             document.querySelectorAll(".seg-btn[data-price]").forEach(btn => {
@@ -2245,12 +3444,26 @@
             // 深浅主题切换
             document.getElementById("btn-theme").addEventListener("click", toggleTheme);
 
+            // 框选双合约 K 线弹窗关闭监听
+            const klineCloseBtn = document.getElementById("kline-modal-close");
+            const klineOverlay = document.getElementById("kline-range-modal");
+            if (klineCloseBtn) klineCloseBtn.addEventListener("click", closeKlineRangeModal);
+            if (klineOverlay) {
+                klineOverlay.addEventListener("click", (e) => {
+                    if (e.target === klineOverlay) closeKlineRangeModal();
+                });
+            }
+
             // 移动端抽屉
             document.getElementById("hamburger-btn").addEventListener("click", toggleDrawer);
             document.getElementById("drawer-close").addEventListener("click", closeDrawer);
             document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
             document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") closeDrawer();
+                if (e.key === "Escape") {
+                    closeKlineRangeModal();
+                    closeExtraPairMenu();
+                    closeDrawer();
+                }
             });
         }
 
@@ -2282,6 +3495,9 @@
             }
             if (dataset && dataset.commodities && dataset.commodities[currentCommodity]) {
                 renderChart(currentComputedRows, dataset.commodities[currentCommodity]);
+            }
+            if (activeModalRowsByPair && activeModalPairKey) {
+                renderKlineModalForPair(activeModalPairKey);
             }
         }
 

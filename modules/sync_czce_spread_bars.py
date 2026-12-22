@@ -34,6 +34,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Any, Optional, Tuple, Set
 
 import requests
+from requests.adapters import HTTPAdapter
 import pandas as pd
 import openpyxl
 
@@ -55,8 +56,16 @@ CZCE_VARIETIES = ("SA", "FG")
 DCE_VARIETIES = ("JM", "J")
 TARGET_VARIETIES = ("FG", "SA", "JM", "J")
 TARGET_MONTHS = ("01", "05", "09")
+FG_TARGET_MONTHS = ("01", "03", "05", "07", "09", "11")
+TARGET_MONTHS_BY_VARIETY: Dict[str, Tuple[str, ...]] = {
+    "FG": FG_TARGET_MONTHS,
+    "SA": TARGET_MONTHS,
+    "JM": TARGET_MONTHS,
+    "J": TARGET_MONTHS,
+}
 
-CZCE_CONTRACT_PATTERN = re.compile(r"^(SA|FG)(\d)(01|05|09)$")
+# 玻璃 (FG) 采集全部奇数月 (01/03/05/07/09/11，支持 1-3/3-5/5-7/7-9/9-11/11-1 非主力价差)；纯碱 (SA) 保持 01/05/09
+CZCE_CONTRACT_PATTERN = re.compile(r"^(?:(FG)(\d)(01|03|05|07|09|11)|(SA)(\d)(01|05|09))$")
 DCE_CONTRACT_PATTERN = re.compile(r"^(JM|J)(\d{2})(01|05|09)$", re.IGNORECASE)
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -136,7 +145,10 @@ def standardize_czce_contract(contract_raw: str, trade_date: str) -> Optional[Tu
     if not m:
         return None
 
-    variety, y_digit_str, d_month_str = m.group(1), m.group(2), m.group(3)
+    if m.group(1):
+        variety, y_digit_str, d_month_str = m.group(1), m.group(2), m.group(3)
+    else:
+        variety, y_digit_str, d_month_str = m.group(4), m.group(5), m.group(6)
     y_digit = int(y_digit_str)
     d_month = int(d_month_str)
 
@@ -641,16 +653,22 @@ def sync_dce_incremental_bars(
 # 郑商所 (CZCE) 官方按日增量拉取
 # =========================================================================
 
-def fetch_czce_daily_file(trade_date: str, timeout: float = 10.0, retries: int = 2) -> Tuple[str, Optional[str], int]:
+def fetch_czce_daily_file(
+    trade_date: str,
+    timeout: float = 10.0,
+    retries: int = 2,
+    session: Optional[requests.Session] = None,
+) -> Tuple[str, Optional[str], int]:
     """拉取郑商所单日官方行情静态文本 FutureDataDaily.txt"""
     date_clean = trade_date.replace("-", "")
     year = date_clean[:4]
     url = f"http://www.czce.com.cn/cn/DFSStaticFiles/Future/{year}/{date_clean}/FutureDataDaily.txt"
 
+    getter = session.get if session is not None else requests.get
     last_status = 0
     for attempt in range(retries + 1):
         try:
-            resp = requests.get(url, headers=HTTP_HEADERS, timeout=timeout)
+            resp = getter(url, headers=HTTP_HEADERS, timeout=timeout)
             last_status = resp.status_code
             if resp.status_code == 200:
                 try:
@@ -669,27 +687,49 @@ def fetch_czce_daily_file(trade_date: str, timeout: float = 10.0, retries: int =
 
 
 def get_db_daily_bar_coverage() -> Tuple[Dict[str, Set[str]], Set[str]]:
-    """查询 SQLite 中已完整入库 SA / FG (各有 3 个月合约) 的日期集合，以及已知非交易日集合"""
+    """查询 SQLite 中已完整入库 SA(3个月: 01/05/09) 与 FG(6个月: 01/03/05/07/09/11) 的日期集合，以及已知非交易日集合"""
     from db_manager import get_db_connection
     conn = get_db_connection()
     cur = conn.cursor()
 
+    complete_by_var: Dict[str, Set[str]] = {"SA": set(), "FG": set()}
+
     cur.execute("""
-        SELECT variety, trade_date, COUNT(DISTINCT delivery_month) as m_cnt
+        SELECT trade_date, COUNT(DISTINCT delivery_month) as m_cnt
         FROM futures_daily_bars
-        WHERE variety IN ('SA', 'FG') AND delivery_month IN ('01', '05', '09')
-        GROUP BY variety, trade_date
+        WHERE variety = 'SA' AND delivery_month IN ('01', '05', '09')
+        GROUP BY trade_date
         HAVING m_cnt >= 3;
     """)
-    complete_by_var: Dict[str, Set[str]] = {"SA": set(), "FG": set()}
     for r in cur.fetchall():
-        complete_by_var[r["variety"]].add(r["trade_date"])
+        complete_by_var["SA"].add(r["trade_date"])
+
+    cur.execute("""
+        SELECT trade_date, COUNT(DISTINCT delivery_month) as m_cnt
+        FROM futures_daily_bars
+        WHERE variety = 'FG' AND delivery_month IN ('01', '03', '05', '07', '09', '11')
+        GROUP BY trade_date
+        HAVING m_cnt >= 6;
+    """)
+    for r in cur.fetchall():
+        complete_by_var["FG"].add(r["trade_date"])
 
     cur.execute("SELECT trade_date FROM trade_calendar WHERE is_trading_day = 0;")
     non_trading = {r["trade_date"] for r in cur.fetchall()}
 
     conn.close()
     return complete_by_var, non_trading
+
+
+def get_existing_czce_bar_keys() -> Set[Tuple[str, str]]:
+    """查询 SQLite 中已存在的郑商所 (trade_date, contract_std) 键集合，用于补录新月份时不覆写已有历史官包记录"""
+    from db_manager import get_db_connection
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT trade_date, contract_std FROM futures_daily_bars WHERE variety IN ('SA', 'FG');")
+    keys = {(r["trade_date"], r["contract_std"]) for r in cur.fetchall()}
+    conn.close()
+    return keys
 
 
 def mark_non_trading_dates(dates: List[str]) -> None:
@@ -824,38 +864,53 @@ def sync_czce_spread_bars(
     today_str = get_beijing_now().strftime("%Y-%m-%d")
     if not dates_to_fetch:
         latest_d = max(complete_by_var["SA"] & complete_by_var["FG"]) if (complete_by_var["SA"] & complete_by_var["FG"]) else "无"
-        print(f"⏩ 纯碱(SA)/玻璃(FG) 01·05·09 合约日行情均已完整同步 (共 {len(complete_by_var['SA'] & complete_by_var['FG'])} 个交易日，最新: {latest_d})。")
+        print(f"⏩ 纯碱(SA 01·05·09)/玻璃(FG 01·03·05·07·09·11) 合约日行情均已完整同步 (共 {len(complete_by_var['SA'] & complete_by_var['FG'])} 个交易日，最新: {latest_d})。")
     else:
         print(f"🌐 [郑商所增量同步] 待从郑商所拉取 {len(dates_to_fetch)} 个交易日 ({dates_to_fetch[0]} ~ {dates_to_fetch[-1]})...")
         fetched_records: List[Dict[str, Any]] = []
         confirmed_holidays: List[str] = []
         failed_dates: List[str] = []
+        existing_czce_keys = set() if force else get_existing_czce_bar_keys()
+
+        is_bulk = len(dates_to_fetch) > 20
+        max_workers = min(6, len(dates_to_fetch)) if is_bulk else min(3, max(1, len(dates_to_fetch)))
+        req_delay = 0.04 if is_bulk else 0.12
+
+        http_session = requests.Session()
+        adapter = HTTPAdapter(pool_connections=max_workers + 4, pool_maxsize=max_workers + 4)
+        http_session.mount("http://", adapter)
+        http_session.mount("https://", adapter)
 
         def _fetch_worker(d_str: str) -> Tuple[str, Optional[str], int]:
-            time.sleep(0.12)
-            return fetch_czce_daily_file(d_str)
+            time.sleep(req_delay)
+            return fetch_czce_daily_file(d_str, session=http_session)
 
-        max_workers = min(3, max(1, len(dates_to_fetch)))
         done_cnt = 0
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            futures = {executor.submit(_fetch_worker, d): d for d in dates_to_fetch}
-            for fut in as_completed(futures):
-                d_str, txt, status = fut.result()
-                done_cnt += 1
-                if status == 200 and txt:
-                    recs, has_market = _parse_daily_txt_content(d_str, txt)
-                    if recs:
-                        fetched_records.extend(recs)
-                    elif not has_market and d_str < today_str:
-                        confirmed_holidays.append(d_str)
-                elif status == 404:
-                    if d_str < today_str:
-                        confirmed_holidays.append(d_str)
-                else:
-                    failed_dates.append(f"{d_str}(HTTP {status})")
+        try:
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                futures = {executor.submit(_fetch_worker, d): d for d in dates_to_fetch}
+                for fut in as_completed(futures):
+                    d_str, txt, status = fut.result()
+                    done_cnt += 1
+                    if status == 200 and txt:
+                        recs, has_market = _parse_daily_txt_content(d_str, txt)
+                        if recs:
+                            # 非强制模式下跳过库中已存在的官包记录，仅增量写入缺失合约（如补录 FG 03/07/11）
+                            for rec in recs:
+                                if force or (rec["trade_date"], rec["contract_std"]) not in existing_czce_keys:
+                                    fetched_records.append(rec)
+                        elif not has_market and d_str < today_str:
+                            confirmed_holidays.append(d_str)
+                    elif status == 404:
+                        if d_str < today_str:
+                            confirmed_holidays.append(d_str)
+                    else:
+                        failed_dates.append(f"{d_str}(HTTP {status})")
 
-                if done_cnt % 40 == 0 or done_cnt == len(dates_to_fetch):
-                    print(f"  -> 抓取进度: {done_cnt}/{len(dates_to_fetch)} (累计提取 {len(fetched_records)} 条记录)")
+                    if done_cnt % 60 == 0 or done_cnt == len(dates_to_fetch):
+                        print(f"  -> 抓取进度: {done_cnt}/{len(dates_to_fetch)} (累计新增提取 {len(fetched_records)} 条记录)")
+        finally:
+            http_session.close()
 
         if fetched_records:
             saved_inc = save_futures_daily_bars(fetched_records)
@@ -914,19 +969,20 @@ def verify_czce_spread_data() -> bool:
     soft_warnings: List[str] = []
     today_bj_str = get_beijing_now().strftime("%Y-%m-%d")
 
-    # 1. 检查 CZCE (SA/FG) 每日必须严格完整 3 个合约（当日盘后陆续出数窗口降级为软告警，不中断流程）
+    # 1. 检查 CZCE 每日合约完整性：SA 必须 3 合约 (01/05/09)，FG 必须 6 合约 (01/03/05/07/09/11)
     cur.execute("""
         SELECT variety, trade_date, COUNT(DISTINCT delivery_month) as m_cnt
         FROM futures_daily_bars
-        WHERE variety IN ('SA', 'FG')
+        WHERE (variety = 'SA' AND delivery_month IN ('01', '05', '09'))
+           OR (variety = 'FG' AND delivery_month IN ('01', '03', '05', '07', '09', '11'))
         GROUP BY variety, trade_date
-        HAVING m_cnt != 3;
+        HAVING (variety = 'SA' AND m_cnt != 3) OR (variety = 'FG' AND m_cnt != 6);
     """)
     incomplete_czce = cur.fetchall()
     hist_inc_czce = [dict(r) for r in incomplete_czce if r["trade_date"] < today_bj_str]
     today_inc_czce = [dict(r) for r in incomplete_czce if r["trade_date"] >= today_bj_str]
     if hist_inc_czce:
-        issues.append(f"郑商所历史存在非 3 合约完整日 {len(hist_inc_czce)} 条: {hist_inc_czce[:5]}")
+        issues.append(f"郑商所历史存在不完整日 (SA需3月/FG需6月) {len(hist_inc_czce)} 条: {hist_inc_czce[:5]}")
     if today_inc_czce:
         soft_warnings.append(f"郑商所今日 ({today_bj_str}) 尚在陆续披露中，下次定时任务将自动补齐: {today_inc_czce}")
 
@@ -992,13 +1048,38 @@ def verify_czce_spread_data() -> bool:
         s15 = round(p01 - p05, 2) if (p01 is not None and p05 is not None) else None
         s59 = round(p05 - p09, 2) if (p05 is not None and p09 is not None) else None
         s91 = round(p09 - p01, 2) if (p09 is not None and p01 is not None) else None
-        print(
-            f"  - {var:2s} [{latest_d}]: "
-            f"{c01['contract_std'] if c01 else '--'}={p01}, "
-            f"{c05['contract_std'] if c05 else '--'}={p05}, "
-            f"{c09['contract_std'] if c09 else '--'}={p09} "
-            f"| 收盘价差: 01-05={s15}, 05-09={s59}, 09-01={s91}"
-        )
+        if var == "FG":
+            c03, c07, c11 = m_map.get("03"), m_map.get("07"), m_map.get("11")
+            p03 = c03["close"] if c03 else None
+            p07 = c07["close"] if c07 else None
+            p11 = c11["close"] if c11 else None
+            s13 = round(p01 - p03, 2) if (p01 is not None and p03 is not None) else None
+            s35 = round(p03 - p05, 2) if (p03 is not None and p05 is not None) else None
+            s57 = round(p05 - p07, 2) if (p05 is not None and p07 is not None) else None
+            s79 = round(p07 - p09, 2) if (p07 is not None and p09 is not None) else None
+            s911 = round(p09 - p11, 2) if (p09 is not None and p11 is not None) else None
+            s111 = round(p11 - p01, 2) if (p11 is not None and p01 is not None) else None
+            print(
+                f"  - {var:2s} [{latest_d}]: "
+                f"{c01['contract_std'] if c01 else '--'}={p01}, "
+                f"{c03['contract_std'] if c03 else '--'}={p03}, "
+                f"{c05['contract_std'] if c05 else '--'}={p05}, "
+                f"{c07['contract_std'] if c07 else '--'}={p07}, "
+                f"{c09['contract_std'] if c09 else '--'}={p09}, "
+                f"{c11['contract_std'] if c11 else '--'}={p11}"
+            )
+            print(
+                f"      主力价差: 01-05={s15}, 05-09={s59}, 09-01={s91} | "
+                f"非主力价差: 03-05={s35}, 05-07={s57}, 07-09={s79}, 09-11={s911}, 11-01={s111}, 01-03={s13}"
+            )
+        else:
+            print(
+                f"  - {var:2s} [{latest_d}]: "
+                f"{c01['contract_std'] if c01 else '--'}={p01}, "
+                f"{c05['contract_std'] if c05 else '--'}={p05}, "
+                f"{c09['contract_std'] if c09 else '--'}={p09} "
+                f"| 收盘价差: 01-05={s15}, 05-09={s59}, 09-01={s91}"
+            )
 
     conn.close()
 

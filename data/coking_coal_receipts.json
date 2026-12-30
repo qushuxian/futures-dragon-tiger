@@ -1,6 +1,6 @@
 {
-  "sync_time": "2026-12-29 16:13:51",
-  "latest_trade_date": "2026-12-29",
+  "sync_time": "2026-12-30 07:16:15",
+  "latest_trade_date": "2026-12-30",
   "all_trade_dates": [
     "2025-11-03",
     "2025-11-04",
@@ -284,7 +284,8 @@
     "2026-12-24",
     "2026-12-25",
     "2026-12-28",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
   ],
   "commodities": {
     "JM": {
@@ -3420,6 +3421,17 @@
           "tonnage": 0.0,
           "warehouse_tonnage": 0.0,
           "factory_tonnage": 0.0
+        },
+        {
+          "date": "2026-12-30",
+          "total_receipt": 0,
+          "diff": 0,
+          "forecast": 0,
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         }
       ]
     },
@@ -3431,15 +3443,15 @@
       "unit": "手",
       "ton_per_hand": 100,
       "latest_summary": {
-        "total_receipt": 1146,
-        "last_total_receipt": 1146,
+        "total_receipt": 0,
+        "last_total_receipt": 0,
         "diff": 0,
         "forecast": 0,
-        "warehouse_receipt": 1146,
+        "warehouse_receipt": 0,
         "factory_receipt": 0,
         "active_warehouses": 0,
-        "total_tonnage": 114600.0,
-        "warehouse_tonnage": 114600.0,
+        "total_tonnage": 0.0,
+        "warehouse_tonnage": 0.0,
         "factory_tonnage": 0.0
       },
       "latest_warehouses": [],
@@ -6556,6 +6568,17 @@
           "tonnage": 114600.0,
           "warehouse_tonnage": 114600.0,
           "factory_tonnage": 0.0
+        },
+        {
+          "date": "2026-12-30",
+          "total_receipt": 0,
+          "diff": 0,
+          "forecast": 0,
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         }
       ]
     },
@@ -6567,69 +6590,18 @@
       "unit": "手",
       "ton_per_hand": 20,
       "latest_summary": {
-        "total_receipt": 951,
-        "last_total_receipt": 987,
-        "diff": -36,
-        "forecast": 366,
-        "warehouse_receipt": 593,
-        "factory_receipt": 358,
-        "active_warehouses": 5,
-        "total_tonnage": 19020.0,
-        "warehouse_tonnage": 11860.0,
-        "factory_tonnage": 7160.0
+        "total_receipt": 0,
+        "last_total_receipt": 0,
+        "diff": 0,
+        "forecast": 0,
+        "warehouse_receipt": 0,
+        "factory_receipt": 0,
+        "active_warehouses": 0,
+        "total_tonnage": 0.0,
+        "warehouse_tonnage": 0.0,
+        "factory_tonnage": 0.0
       },
-      "latest_warehouses": [
-        {
-          "name": "银河德睿（厂库）",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 358,
-          "today_receipt": 358,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 37.64
-        },
-        {
-          "name": "中远海运",
-          "is_factory": false,
-          "region": "港口指定库",
-          "last_receipt": 251,
-          "today_receipt": 251,
-          "diff": 0,
-          "forecast": 41,
-          "share_pct": 26.39
-        },
-        {
-          "name": "河北一三三处",
-          "is_factory": false,
-          "region": "河北指定库",
-          "last_receipt": 248,
-          "today_receipt": 248,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 26.08
-        },
-        {
-          "name": "河北中储",
-          "is_factory": false,
-          "region": "河北指定库",
-          "last_receipt": 94,
-          "today_receipt": 94,
-          "diff": 0,
-          "forecast": 325,
-          "share_pct": 9.88
-        },
-        {
-          "name": "唐山三友（厂库）",
-          "is_factory": true,
-          "region": "河北厂库",
-          "last_receipt": 36,
-          "today_receipt": 0,
-          "diff": -36,
-          "forecast": 0,
-          "share_pct": 0.0
-        }
-      ],
+      "latest_warehouses": [],
       "history_trend": [
         {
           "date": "2025-11-03",
@@ -9743,6 +9715,17 @@
           "tonnage": 19020.0,
           "warehouse_tonnage": 11860.0,
           "factory_tonnage": 7160.0
+        },
+        {
+          "date": "2026-12-30",
+          "total_receipt": 0,
+          "diff": 0,
+          "forecast": 0,
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         }
       ]
     },
@@ -9754,39 +9737,18 @@
       "unit": "手",
       "ton_per_hand": 20,
       "latest_summary": {
-        "total_receipt": 260,
-        "last_total_receipt": 260,
+        "total_receipt": 0,
+        "last_total_receipt": 0,
         "diff": 0,
         "forecast": 0,
-        "warehouse_receipt": 160,
-        "factory_receipt": 100,
-        "active_warehouses": 2,
-        "total_tonnage": 5200.0,
-        "warehouse_tonnage": 3200.0,
-        "factory_tonnage": 2000.0
+        "warehouse_receipt": 0,
+        "factory_receipt": 0,
+        "active_warehouses": 0,
+        "total_tonnage": 0.0,
+        "warehouse_tonnage": 0.0,
+        "factory_tonnage": 0.0
       },
-      "latest_warehouses": [
-        {
-          "name": "弘润建材",
-          "is_factory": false,
-          "region": "指定交割库",
-          "last_receipt": 160,
-          "today_receipt": 160,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 61.54
-        },
-        {
-          "name": "武汉创景（厂库）",
-          "is_factory": true,
-          "region": "湖北厂库",
-          "last_receipt": 100,
-          "today_receipt": 100,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 38.46
-        }
-      ],
+      "latest_warehouses": [],
       "history_trend": [
         {
           "date": "2025-11-03",
@@ -12900,6 +12862,17 @@
           "tonnage": 5200.0,
           "warehouse_tonnage": 3200.0,
           "factory_tonnage": 2000.0
+        },
+        {
+          "date": "2026-12-30",
+          "total_receipt": 0,
+          "diff": 0,
+          "forecast": 0,
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         }
       ]
     },
@@ -12911,79 +12884,18 @@
       "unit": "手",
       "ton_per_hand": 10,
       "latest_summary": {
-        "total_receipt": 4405,
-        "last_total_receipt": 4405,
+        "total_receipt": 0,
+        "last_total_receipt": 0,
         "diff": 0,
         "forecast": 0,
         "warehouse_receipt": 0,
-        "factory_receipt": 4405,
-        "active_warehouses": 6,
-        "total_tonnage": 44050.0,
+        "factory_receipt": 0,
+        "active_warehouses": 0,
+        "total_tonnage": 0.0,
         "warehouse_tonnage": 0.0,
-        "factory_tonnage": 44050.0
+        "factory_tonnage": 0.0
       },
-      "latest_warehouses": [
-        {
-          "name": "杭实化工（厂库）",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 3000,
-          "today_receipt": 3000,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 68.1
-        },
-        {
-          "name": "金桥化工（厂库）",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 650,
-          "today_receipt": 650,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 14.76
-        },
-        {
-          "name": "国贸石化（厂库）",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 350,
-          "today_receipt": 350,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 7.95
-        },
-        {
-          "name": "河南心连心（厂库）",
-          "is_factory": true,
-          "region": "河南厂库",
-          "last_receipt": 200,
-          "today_receipt": 200,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 4.54
-        },
-        {
-          "name": "安徽中能（厂库）",
-          "is_factory": true,
-          "region": "安徽厂库",
-          "last_receipt": 190,
-          "today_receipt": 190,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 4.31
-        },
-        {
-          "name": "定州天鹭（厂库）",
-          "is_factory": true,
-          "region": "厂库提货地",
-          "last_receipt": 15,
-          "today_receipt": 15,
-          "diff": 0,
-          "forecast": 0,
-          "share_pct": 0.34
-        }
-      ],
+      "latest_warehouses": [],
       "history_trend": [
         {
           "date": "2025-11-03",
@@ -16097,6 +16009,17 @@
           "tonnage": 44050.0,
           "warehouse_tonnage": 0.0,
           "factory_tonnage": 44050.0
+        },
+        {
+          "date": "2026-12-30",
+          "total_receipt": 0,
+          "diff": 0,
+          "forecast": 0,
+          "warehouse_receipt": 0,
+          "factory_receipt": 0,
+          "tonnage": 0.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 0.0
         }
       ]
     },
@@ -19264,6 +19187,17 @@
           "tonnage": 38100.0,
           "warehouse_tonnage": 0.0,
           "factory_tonnage": 38100.0
+        },
+        {
+          "date": "2026-12-30",
+          "total_receipt": 38100,
+          "diff": 0,
+          "forecast": 0,
+          "warehouse_receipt": 0,
+          "factory_receipt": 38100,
+          "tonnage": 38100.0,
+          "warehouse_tonnage": 0.0,
+          "factory_tonnage": 38100.0
         }
       ]
     },
@@ -19275,15 +19209,15 @@
       "unit": "吨",
       "ton_per_hand": 1,
       "latest_summary": {
-        "total_receipt": 153608,
-        "last_total_receipt": 152402,
-        "diff": 1206,
+        "total_receipt": 153011,
+        "last_total_receipt": 153608,
+        "diff": -597,
         "forecast": 0,
-        "warehouse_receipt": 153608,
+        "warehouse_receipt": 153011,
         "factory_receipt": 0,
         "active_warehouses": 7,
-        "total_tonnage": 153608.0,
-        "warehouse_tonnage": 153608.0,
+        "total_tonnage": 153011.0,
+        "warehouse_tonnage": 153011.0,
         "factory_tonnage": 0.0
       },
       "latest_warehouses": [
@@ -19295,17 +19229,17 @@
           "today_receipt": 53103,
           "diff": 0,
           "forecast": 0,
-          "share_pct": 34.57
+          "share_pct": 34.71
         },
         {
           "name": "炬申新疆",
           "is_factory": false,
           "region": "新疆指定库",
-          "last_receipt": 49183,
+          "last_receipt": 50389,
           "today_receipt": 50389,
-          "diff": 1206,
+          "diff": 0,
           "forecast": 0,
-          "share_pct": 32.8
+          "share_pct": 32.93
         },
         {
           "name": "炬申钦州",
@@ -19315,7 +19249,7 @@
           "today_receipt": 19536,
           "diff": 0,
           "forecast": 0,
-          "share_pct": 12.72
+          "share_pct": 12.77
         },
         {
           "name": "山高新疆",
@@ -19325,17 +19259,17 @@
           "today_receipt": 12021,
           "diff": 0,
           "forecast": 0,
-          "share_pct": 7.83
+          "share_pct": 7.86
         },
         {
           "name": "甘肃国通",
           "is_factory": false,
           "region": "甘肃指定库",
           "last_receipt": 9862,
-          "today_receipt": 9862,
-          "diff": 0,
+          "today_receipt": 9265,
+          "diff": -597,
           "forecast": 0,
-          "share_pct": 6.42
+          "share_pct": 6.06
         },
         {
           "name": "中物流乌鲁木齐",
@@ -19345,7 +19279,7 @@
           "today_receipt": 5086,
           "diff": 0,
           "forecast": 0,
-          "share_pct": 3.31
+          "share_pct": 3.32
         },
         {
           "name": "中物流头屯河",
@@ -19355,7 +19289,7 @@
           "today_receipt": 3611,
           "diff": 0,
           "forecast": 0,
-          "share_pct": 2.35
+          "share_pct": 2.36
         }
       ],
       "history_trend": [
@@ -22470,6 +22404,17 @@
           "factory_receipt": 0,
           "tonnage": 153608.0,
           "warehouse_tonnage": 153608.0,
+          "factory_tonnage": 0.0
+        },
+        {
+          "date": "2026-12-30",
+          "total_receipt": 153011,
+          "diff": -597,
+          "forecast": 0,
+          "warehouse_receipt": 153011,
+          "factory_receipt": 0,
+          "tonnage": 153011.0,
+          "warehouse_tonnage": 153011.0,
           "factory_tonnage": 0.0
         }
       ]
@@ -25710,6 +25655,17 @@
         },
         {
           "date": "2026-12-29",
+          "total_receipt": 139041,
+          "diff": 0,
+          "forecast": 0,
+          "warehouse_receipt": 139041,
+          "factory_receipt": 0,
+          "tonnage": 139041.0,
+          "warehouse_tonnage": 139041.0,
+          "factory_tonnage": 0.0
+        },
+        {
+          "date": "2026-12-30",
           "total_receipt": 139041,
           "diff": 0,
           "forecast": 0,
